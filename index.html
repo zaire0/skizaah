@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>skizaah — Personal Digital Archive</title>
+
+  <!-- Fonts: Inter for clean modern sans-serif & IBM Plex Mono for technical hardware labels -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- YouTube IFrame Player API for the 5-song background playlist -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0A0D12',   /* Black Graphite */
+            charcoal: '#11151B',   /* Carbon */
+            titanium: '#2B333D',   /* Gunmetal */
+            silver: '#C5C9CC',     /* Chrome Silver */
+            chrome: '#F2F5F7',     /* Mirror White */
+            ice: '#9DA7B1',        /* Brushed Steel */
+            /* Harmonize neutral text tones with the Black Graphite & Chrome Silver palette */
+            zinc: {
+              300: '#F2F5F7',
+              400: '#C5C9CC',
+              500: '#9DA7B1',
+              600: '#7F8A95',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       Base Aesthetics & Japanese Quiet Retrofuturist Luxury Tokens
+       Palette: Black Graphite #0A0D12 | Gunmetal #2B333D | Brushed Steel #9DA7B1
+                Chrome Silver #C5C9CC | Mirror White #F2F5F7
+       ========================================================================== */
+    :root {
+      --bg-base: #0A0D12;
+      --surface-steel: #2B333D;
+      --surface-glass: rgba(58, 67, 78, 0.38);
+      --border-hairline: rgba(197, 201, 204, 0.18);
+      --border-bright: rgba(242, 245, 247, 0.42);
+      --chrome-silver: #C5C9CC;
+      --cool-white: #F2F5F7;
+      --ice-accent: #9DA7B1;
+      /* Polished edge: light catches the corners, the middle falls into shadow */
+      --chrome-edge: linear-gradient(135deg, #dfe5ea 0%, #6b747e 14%, #262c33 38%, #1b2026 60%, #5d666f 84%, #c3cad0 100%);
+      --chrome-edge-bright: linear-gradient(135deg, #ffffff 0%, #b4bcc4 20%, #59626b 45%, #59626b 58%, #b4bcc4 80%, #ffffff 100%);
+      --chrome-fill: linear-gradient(180deg, #ffffff 0%, #dfe4e8 22%, #c3cad0 48%, #a4adb5 51%, #bcc4ca 74%, #eef1f3 100%);
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      background-image: linear-gradient(180deg, #050608 0%, #0A0D12 48%, #030405 100%);
+      background-attachment: fixed;
+      color: var(--cool-white);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Polished chrome lettering */
+    .chrome-text {
+      background: linear-gradient(180deg, #ffffff 8%, #dfe4e8 32%, #a3acb5 52%, #6f7882 57%, #b9c1c8 68%, #f7f9fa 92%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Black hardware panel with a polished chrome edge */
+    .glass-panel {
+      background:
+        linear-gradient(155deg, #1b2027 0%, #101318 34%, #090b0f 100%) padding-box,
+        var(--chrome-edge) border-box;
+      border: 1px solid transparent !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 22px 44px -22px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Brushed aluminum interactive card hover */
+    .metal-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.45s ease;
+    }
+
+    .metal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(242, 245, 247, 0.08) 48%,
+        rgba(157, 167, 177, 0.1) 52%,
+        transparent 78%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .metal-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 22px 44px -18px rgba(0, 0, 0, 0.9),
+        0 0 26px -10px rgba(214, 224, 233, 0.35);
+    }
+
+    .glass-panel.metal-card:hover {
+      background:
+        linear-gradient(155deg, #242a32 0%, #14181e 40%, #0b0e12 100%) padding-box,
+        var(--chrome-edge-bright) border-box;
+    }
+
+    /* Solid polished-chrome button for primary actions */
+    .chrome-btn {
+      background: var(--chrome-fill);
+      border: 1px solid #e9edf0;
+      color: #0A0D12;
+      font-weight: 500;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(10, 13, 18, 0.25),
+        0 12px 28px -12px rgba(0, 0, 0, 0.9);
+    }
+    .chrome-btn:hover {
+      filter: brightness(1.07);
+    }
+    .chrome-btn::before {
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.75) 50%, transparent 75%);
+    }
+    .chrome-btn:focus-visible {
+      outline: 2px solid #F2F5F7;
+      outline-offset: 3px;
+    }
+
+    .metal-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    /* Subtle LCD display styling */
+    .lcd-pill {
+      background: rgba(5, 7, 10, 0.78);
+      border: 1px solid rgba(157, 167, 177, 0.28);
+      box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Hardware input styling for the in-site publisher modal */
+    .hardware-input {
+      background: rgba(5, 7, 10, 0.86);
+      border: 1px solid rgba(197, 201, 204, 0.22);
+      color: #F2F5F7;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hardware-input:focus {
+      outline: none;
+      border-color: rgba(157, 167, 177, 0.8);
+      box-shadow: 0 0 0 3px rgba(58, 67, 78, 0.38);
+    }
+
+    /* ==========================================================================
+       Chrome & Silver iPod Cover Flow Showcase (02 MUSIC Space)
+       ========================================================================== */
+    .coverflow-chassis {
+      background: linear-gradient(180deg, rgba(242, 245, 247, 0.14) 0%, rgba(58, 67, 78, 0.42) 22%, rgba(5, 7, 10, 0.92) 100%);
+      border: 1px solid rgba(242, 245, 247, 0.32);
+      box-shadow:
+        inset 0 1px 0 rgba(242, 245, 247, 0.45),
+        inset 0 -1px 0 rgba(197, 201, 204, 0.14),
+        0 28px 60px -24px rgba(0, 0, 0, 0.88);
+    }
+
+    .coverflow-topbar {
+      background: var(--chrome-fill);
+      border-bottom: 1px solid rgba(10, 13, 18, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      color: #0A0D12;
+    }
+
+    .coverflow-stage {
+      perspective: 1150px;
+      perspective-origin: 50% 46%;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(197, 201, 204, 0.18) 0%, rgba(58, 67, 78, 0.2) 42%, rgba(5, 7, 10, 0.92) 82%);
+    }
+
+    .coverflow-floor {
+      background: linear-gradient(180deg, rgba(197, 201, 204, 0.12) 0%, rgba(10, 13, 18, 0) 100%);
+      border-top: 1px solid rgba(242, 245, 247, 0.18);
+    }
+
+    .coverflow-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.45s ease,
+                  filter 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    .coverflow-art-frame {
+      border: 1px solid rgba(242, 245, 247, 0.36);
+      box-shadow:
+        0 18px 36px -12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: linear-gradient(145deg, #222931 0%, #07090C 100%);
+    }
+
+    .coverflow-card.is-center .coverflow-art-frame {
+      border-color: rgba(242, 245, 247, 0.78);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.92),
+        0 0 28px -6px rgba(197, 201, 204, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .coverflow-reflection {
+      transform: scaleY(-1);
+      opacity: 0.28;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 68%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 68%);
+    }
+
+    /* Metallic chrome scrubber slider */
+    .chrome-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(5, 7, 10, 0.9) 0%, rgba(58, 67, 78, 0.7) 100%);
+      border: 1px solid rgba(197, 201, 204, 0.28);
+      outline: none;
+    }
+    .chrome-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--chrome-fill);
+      border: 1px solid rgba(10, 13, 18, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    }
+    .chrome-scrubber::-moz-range-thumb {
+      width: 34px;
+      height: 12px;
+      border-radius: 9999px;
+      background: var(--chrome-fill);
+      border: 1px solid rgba(10, 13, 18, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 #ffffff;
+    }
+
+    /* Slimmer chrome scrubber thumb for the MiniDisc track progress bar */
+    .deck-scrubber {
+      height: 4px;
+    }
+    .deck-scrubber::-webkit-slider-thumb {
+      width: 11px;
+      height: 11px;
+    }
+    .deck-scrubber::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+    }
+
+    /* Subtle scroll reveal transitions */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Minimal equalizer animation when playlist music is active */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      transform: scaleY(0.28);
+      transition: transform 0.3s ease;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqPulse 1.4s ease-in-out infinite 0.0s; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqPulse 1.1s ease-in-out infinite 0.25s; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqPulse 1.6s ease-in-out infinite 0.45s; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqPulse 1.25s ease-in-out infinite 0.15s; }
+
+    /* Slow optical MiniDisc rotation for the hardware transition deck */
+    @keyframes discSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disc-spin-idle {
+      animation: discSpin 22s linear infinite;
+    }
+    .disc-spin-active {
+      animation: discSpin 5.5s linear infinite;
+    }
+
+    /* Fail-safe custom cursor (only hides OS cursor after JS confirms active tracking) */
+    .custom-cursor-ring,
+    .custom-cursor-dot {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      /* Hide default OS cursor ONLY after body.has-custom-cursor is added by JS */
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button,
+      body.has-custom-cursor label,
+      body.has-custom-cursor [role="button"],
+      body.has-custom-cursor .interactive-el,
+      body.has-custom-cursor .cursor-pointer {
+        cursor: none !important;
+      }
+      body.has-custom-cursor input[type="text"],
+      body.has-custom-cursor input[type="url"],
+      body.has-custom-cursor textarea {
+        cursor: text !important;
+      }
+      body.has-custom-cursor select {
+        cursor: pointer !important;
+      }
+      body.has-custom-cursor iframe {
+        cursor: auto !important;
+      }
+
+      /* Dual-contrast ring and dot stay crisp over both obsidian and bright chrome */
+      .custom-cursor-ring {
+        display: block;
+        width: 26px;
+        height: 26px;
+        border-radius: 9999px;
+        border: 1.5px solid rgba(242, 245, 247, 0.82);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.58), 0 0 12px rgba(242, 245, 247, 0.16);
+        opacity: 0;
+      }
+      .custom-cursor-dot {
+        display: block;
+        width: 5px;
+        height: 5px;
+        border-radius: 9999px;
+        background-color: #F2F5F7;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+        opacity: 0;
+      }
+      .custom-cursor-ring.is-hovering {
+        width: 42px;
+        height: 42px;
+        border-color: rgba(242, 245, 247, 0.92);
+        background: rgba(58, 67, 78, 0.24);
+      }
+      .custom-cursor-ring.is-pressed {
+        width: 20px;
+        height: 20px;
+        border-color: #ffffff;
+        background: rgba(242, 245, 247, 0.18);
+      }
+    }
+
+    /* ==========================================================================
+       Borderless 2000s Sony Editorial Magazine Scans & Atmosphere
+       No card borders or frames — imagery blends directly into Black Graphite
+       ========================================================================== */
+    .hero-scan-backdrop {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -6vw;
+      width: min(72vw, 960px);
+      pointer-events: none;
+      overflow: hidden;
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.52) 28%, #000 58%, #000 84%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 76%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.52) 28%, #000 58%, #000 84%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 18%, #000 76%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    @media (max-width: 767px) {
+      .hero-scan-backdrop {
+        right: -12vw;
+        width: 124vw;
+        opacity: 0.48;
+      }
+    }
+
+    .hero-scan-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 60% 24%;
+      filter: contrast(1.12) saturate(0.78) brightness(0.86);
+      transition: opacity 0.8s ease, transform 0.35s ease-out;
+      will-change: transform, opacity;
+    }
+
+    @keyframes causticDrift {
+      0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.72; }
+      50% { transform: scale(1.06) translate3d(-1.5%, 1.2%, 0); opacity: 0.92; }
+    }
+    .caustic-fallback {
+      background:
+        radial-gradient(ellipse 46% 36% at 62% 38%, rgba(84, 134, 198, 0.38) 0%, rgba(41, 74, 122, 0.22) 40%, transparent 72%),
+        radial-gradient(ellipse 34% 48% at 38% 58%, rgba(168, 200, 224, 0.2) 0%, transparent 65%),
+        radial-gradient(ellipse 52% 28% at 72% 72%, rgba(56, 98, 152, 0.22) 0%, transparent 70%),
+        linear-gradient(135deg, #07090d 0%, #0e1828 48%, #07090c 100%);
+      animation: causticDrift 14s ease-in-out infinite;
+    }
+
+    .editorial-print-fallback {
+      background:
+        radial-gradient(ellipse 64% 52% at 52% 36%, rgba(197, 201, 204, 0.16) 0%, rgba(43, 51, 61, 0.2) 48%, transparent 78%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(242, 245, 247, 0.025) 0px,
+          rgba(242, 245, 247, 0.025) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(160deg, #161a20 0%, #0c0f14 55%, #07090c 100%);
+    }
+
+    .editorial-scan {
+      position: relative;
+      background: transparent;
+      overflow: hidden;
+      box-shadow: 0 38px 92px -28px rgba(0, 0, 0, 0.96);
+    }
+
+    .editorial-scan-feather {
+      -webkit-mask-image:
+        linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%),
+        linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%),
+        linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .editorial-scan-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.7s ease,
+                  opacity 0.7s ease;
+    }
+
+    .editorial-tone-visor {
+      filter: contrast(1.1) saturate(0.82) brightness(0.9);
+    }
+    .editorial-scan:hover .editorial-tone-visor {
+      transform: scale(1.03);
+      filter: contrast(1.14) saturate(0.96) brightness(0.98);
+    }
+
+    .editorial-tone-print {
+      filter: grayscale(0.32) contrast(1.1) brightness(0.88);
+    }
+    .editorial-scan:hover .editorial-tone-print {
+      transform: scale(1.028);
+      filter: grayscale(0.06) contrast(1.12) brightness(0.95);
+    }
+
+    .scan-controls {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .scan-slot.is-empty .scan-controls,
+    .scan-slot:hover .scan-controls,
+    .scan-slot:focus-within .scan-controls {
+      opacity: 1;
+    }
+    .scan-empty-hint {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .scan-slot.is-empty .scan-empty-hint {
+      opacity: 1;
+    }
+    .scan-slot.is-dragover {
+      outline: 1px dashed rgba(242, 245, 247, 0.65);
+      outline-offset: 8px;
+    }
+
+    /* Crisp repeating hardware barcode built purely in CSS */
+    .y2k-barcode {
+      height: 14px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(232, 235, 236, 0.65) 0px,
+        rgba(232, 235, 236, 0.65) 1px,
+        transparent 1px,
+        transparent 3px,
+        rgba(197, 201, 204, 0.5) 3px,
+        rgba(197, 201, 204, 0.5) 5px,
+        transparent 5px,
+        transparent 6px,
+        rgba(154, 169, 181, 0.55) 6px,
+        rgba(154, 169, 181, 0.55) 7px,
+        transparent 7px,
+        transparent 10px
+      );
+    }
+
+    /* ==========================================================================
+       Borderless Side-Bleed Scans, Vertical Rails & Footer Gatefold
+       Scans dissolve organically into #0A0D12 with zero borders or frames
+       ========================================================================== */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    .edge-rail {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .side-bleed-left,
+    .side-bleed-right {
+      position: absolute;
+      width: clamp(190px, 27vw, 460px);
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.88;
+      transition: opacity 0.5s ease;
+    }
+
+    .side-bleed-left {
+      left: calc(50% - 50vw);
+      -webkit-mask-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.14) 80%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.14) 80%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .side-bleed-right {
+      right: calc(50% - 50vw);
+      -webkit-mask-image:
+        linear-gradient(270deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.14) 80%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(270deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 48%, rgba(0, 0, 0, 0.14) 80%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    @media (max-width: 1279px) {
+      .side-bleed-left,
+      .side-bleed-right {
+        opacity: 0.42;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .side-bleed-left,
+      .side-bleed-right {
+        opacity: 0.22;
+        width: 56vw;
+      }
+    }
+
+    .side-scan-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.8s ease;
+      will-change: transform, opacity;
+    }
+
+    .side-tone-silver {
+      filter: grayscale(0.42) contrast(1.12) brightness(0.76);
+    }
+
+    .side-tone-cool {
+      filter: contrast(1.14) saturate(0.72) brightness(0.78);
+    }
+
+    .caustic-fallback-silver {
+      background:
+        radial-gradient(ellipse 68% 42% at 22% 38%, rgba(214, 224, 233, 0.2) 0%, rgba(86, 102, 120, 0.14) 45%, transparent 78%),
+        radial-gradient(ellipse 52% 54% at 62% 72%, rgba(157, 167, 177, 0.12) 0%, transparent 70%),
+        linear-gradient(165deg, #0c1016 0%, #151b24 52%, #07090d 100%);
+      animation: causticDrift 18s ease-in-out infinite reverse;
+    }
+
+    .caustic-fallback-horizon {
+      background:
+        radial-gradient(ellipse 62% 55% at 50% 90%, rgba(140, 168, 198, 0.22) 0%, rgba(43, 55, 72, 0.16) 44%, transparent 78%),
+        radial-gradient(ellipse 36% 42% at 22% 38%, rgba(232, 235, 236, 0.08) 0%, transparent 70%),
+        linear-gradient(180deg, #07090c 0%, #0f1620 55%, #06080b 100%);
+    }
+
+    .side-edge-control {
+      position: absolute;
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .side-edge-control:hover,
+    .side-edge-control:focus-within,
+    section:hover .side-edge-control.is-empty-hint {
+      opacity: 1;
+    }
+
+    .footer-bleed-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      -webkit-mask-image:
+        linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.56) 36%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.16) 100%),
+        linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.56) 36%, rgba(0, 0, 0, 0.72) 78%, rgba(0, 0, 0, 0.16) 100%),
+        linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .footer-bleed-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(0.35) contrast(1.1) brightness(0.68);
+      transition: opacity 0.8s ease;
+    }
+
+    /* Collapsible unframed dropzone strip for managing all 7 editorial scans */
+    .scan-mgr-drawer {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .scan-mgr-drawer.is-open {
+      max-height: 1400px;
+      opacity: 1;
+    }
+    .scan-mgr-tile.is-dragover {
+      outline: 1px dashed rgba(242, 245, 247, 0.75);
+      outline-offset: 4px;
+    }
+
+    /* ==========================================================================
+       Opening Welcome Gate (Click to Enter + Autoplay Playlist)
+       ========================================================================== */
+    body.welcome-locked {
+      overflow: hidden;
+    }
+
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background:
+        radial-gradient(ellipse 68% 48% at 50% 42%, rgba(120, 134, 150, 0.14) 0%, rgba(10, 13, 18, 0.96) 58%, #040507 100%),
+        #0A0D12;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.75s ease;
+    }
+
+    .welcome-overlay.is-dismissed {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .welcome-glow {
+      background:
+        radial-gradient(ellipse 42% 30% at 50% 46%, rgba(214, 224, 233, 0.16) 0%, rgba(58, 67, 78, 0.12) 45%, transparent 74%);
+      animation: causticDrift 12s ease-in-out infinite;
+    }
+
+    @keyframes welcomeFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .welcome-stagger {
+      opacity: 0;
+      animation: welcomeFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .welcome-stagger-1 { animation-delay: 0.08s; }
+    .welcome-stagger-2 { animation-delay: 0.2s; }
+    .welcome-stagger-3 { animation-delay: 0.34s; }
+    .welcome-stagger-4 { animation-delay: 0.48s; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0D12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2B333D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9DA7B1;
+    }
+  </style>
+</head>
+
+<body class="relative welcome-locked selection:bg-titanium/80 selection:text-chrome">
+
+  <!-- Atmospheric Background Canvas (subtle metallic horizon & quiet light particles) -->
+  <canvas id="atmosphereCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-75"></canvas>
+
+  <!-- Subtle Inline SVG Film Grain Overlay (no base64 data URIs) -->
+  <svg class="fixed inset-0 w-full h-full pointer-events-none z-[1] opacity-[0.045]" aria-hidden="true">
+    <filter id="filmGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#filmGrain)" />
+  </svg>
+
+  <!-- Subtle Radial Ambient Glow -->
+  <div class="fixed inset-0 pointer-events-none z-0" style="background: radial-gradient(circle at 50% 10%, rgba(120, 132, 145, 0.17), transparent 55%), radial-gradient(circle at 82% 78%, rgba(157, 167, 177, 0.07), transparent 48%);"></div>
+
+  <!-- Custom Cursor Elements -->
+  <div id="cursorRing" class="custom-cursor-ring" aria-hidden="true"></div>
+  <div id="cursorDot" class="custom-cursor-dot" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       Opening Welcome Gate (Dismisses on click & starts the 5-song playlist)
+       ======================================================================== -->
+  <div
+    id="welcomeOverlay"
+    class="welcome-overlay flex flex-col justify-between p-6 sm:p-10 overflow-y-auto cursor-pointer select-none"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="welcomeTitle"
+  >
+    <!-- Subtle Atmospheric Sheen & Hairline Accents -->
+    <div class="welcome-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/25 to-transparent pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/15 to-transparent pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Top Hardware Readout Bar -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
+      <div class="flex items-center gap-2.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-ice shadow-[0_0_8px_rgba(214,224,233,0.85)]"></span>
+        <span class="text-chrome/90">SKIZAAH // VER 2.0</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="y2k-barcode w-12 opacity-60 hidden sm:inline-block" aria-hidden="true"></span>
+        <span>個人記録庫</span>
+      </div>
+    </div>
+
+    <!-- Center Editorial Welcome Stack -->
+    <div class="relative z-10 max-w-xl w-full mx-auto flex flex-col items-center text-center gap-6 sm:gap-7 py-8">
+      <!-- Spinning MiniDisc Emblem -->
+      <div class="welcome-stagger welcome-stagger-1 relative flex items-center justify-center">
+        <div class="absolute w-28 h-28 rounded-full bg-ice/10 blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl lcd-pill border border-silver/25 flex items-center justify-center">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12 disc-spin-idle" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="welcomeDiscChrome" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F2F5F7" stop-opacity="0.95" />
+                <stop offset="45%" stop-color="#9DA7B1" stop-opacity="0.45" />
+                <stop offset="75%" stop-color="#2B333D" stop-opacity="0.82" />
+                <stop offset="100%" stop-color="#C5C9CC" stop-opacity="0.92" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="27" stroke="url(#welcomeDiscChrome)" stroke-width="1.5" fill="#0A0D12" fill-opacity="0.6" />
+            <circle cx="32" cy="32" r="20" stroke="#9DA7B1" stroke-opacity="0.34" stroke-width="0.8" stroke-dasharray="10 6" />
+            <circle cx="32" cy="32" r="13" stroke="#F2F5F7" stroke-opacity="0.28" stroke-width="0.7" />
+            <path d="M32 5 A27 27 0 0 1 56 20" stroke="#F2F5F7" stroke-opacity="0.62" stroke-width="1.4" stroke-linecap="round" />
+            <circle cx="32" cy="32" r="6.5" stroke="#C5C9CC" stroke-width="1.2" fill="#050608" />
+            <circle cx="32" cy="32" r="2.2" fill="#F2F5F7" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Chrome Wordmark & Subtitle -->
+      <div class="welcome-stagger welcome-stagger-2 space-y-3">
+        <p class="font-mono text-[10px] tracking-[0.26em] text-ice/80 uppercase">Welcome to the Archive</p>
+        <h2 id="welcomeTitle" class="text-5xl sm:text-7xl font-light tracking-[-0.04em] chrome-text leading-none">
+          skizaah
+        </h2>
+        <p class="font-mono text-xs sm:text-sm tracking-[0.14em] text-zinc-400">
+          &ldquo;making sense of things, slowly&rdquo;
+        </p>
+      </div>
+
+      <!-- Queued Track Preview Pill -->
+      <div class="welcome-stagger welcome-stagger-3 inline-flex items-center gap-2.5 lcd-pill rounded-full px-4 py-1.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 max-w-full">
+        <span class="w-1.5 h-1.5 rounded-full bg-ice/80 shrink-0"></span>
+        <span class="truncate">TRK 01/05 · Something About Us — Daft Punk</span>
+      </div>
+
+      <!-- Primary Chrome Enter Button & Quiet Secondary Option -->
+      <div class="welcome-stagger welcome-stagger-4 flex flex-col items-center gap-3.5 pt-1">
+        <button
+          id="enterWithAudioBtn"
+          type="button"
+          class="interactive-el metal-card chrome-btn px-8 py-3.5 rounded-2xl font-mono text-xs tracking-[0.2em] uppercase inline-flex items-center gap-3"
+        >
+          <span class="text-[10px] leading-none">▶</span>
+          <span>Enter Archive</span>
+        </button>
+        <button
+          id="enterQuietBtn"
+          type="button"
+          class="interactive-el font-mono text-[10px] tracking-[0.18em] text-zinc-500 hover:text-chrome transition-colors uppercase py-1 px-3"
+        >
+          Enter without audio
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Subtle Cue & Live Clock -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[9px] sm:text-[10px] tracking-[0.18em] text-zinc-500">
+      <span>CLICK ANYWHERE TO ENTER &amp; PLAY AUDIO</span>
+      <span id="welcomeClock" class="text-ice/85 tabular-nums">00:00:00</span>
+    </div>
+  </div>
+
+  <!-- Quiet Fixed Vertical Japanese Registration Rails (Ultra-wide / Desktop Edges) -->
+  <div class="edge-rail left-4 hidden xl:flex flex-col items-center gap-5 opacity-35 font-mono text-[8px] tracking-[0.26em] text-zinc-400" aria-hidden="true">
+    <span class="w-px h-14 bg-gradient-to-b from-transparent to-silver/50"></span>
+    <span class="writing-vertical">静かな未来 // 個人記録庫</span>
+    <span class="y2k-barcode w-3 h-8 rotate-90 opacity-60"></span>
+    <span class="writing-vertical text-ice/80">SKZ-00</span>
+    <span class="w-px h-14 bg-gradient-to-b from-silver/50 to-transparent"></span>
+  </div>
+  <div class="edge-rail right-4 hidden xl:flex flex-col items-center gap-5 opacity-35 font-mono text-[8px] tracking-[0.26em] text-zinc-400" aria-hidden="true">
+    <span class="w-px h-14 bg-gradient-to-b from-transparent to-silver/50"></span>
+    <span class="writing-vertical text-ice/80">OPTICAL ARCHIVE</span>
+    <span class="w-1 h-1 rounded-full bg-silver/60"></span>
+    <span class="writing-vertical">音響・映像・設計</span>
+    <span class="w-px h-14 bg-gradient-to-b from-silver/50 to-transparent"></span>
+  </div>
+
+  <!-- ========================================================================
+       Top Navigation & Hardware Status Bar
+       ======================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 lg:px-10 pt-4">
+    <nav class="max-w-6xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Brand / Identity -->
+      <a href="#home" class="flex items-center gap-3 group interactive-el">
+        <span class="w-2.5 h-2.5 rounded-full bg-ice/80 shadow-[0_0_10px_rgba(214,224,233,0.75)] group-hover:scale-110 transition-transform"></span>
+        <div class="flex flex-col leading-none">
+          <span class="text-sm font-medium tracking-[0.18em] uppercase text-chrome">skizaah</span>
+          <span class="font-mono text-[10px] tracking-[0.14em] text-zinc-400 mt-0.5">ARCHIVE // VER 2.0</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden md:flex items-center gap-7 font-mono text-xs tracking-[0.12em] text-zinc-400">
+        <a href="#home" class="hover:text-chrome transition-colors py-1 interactive-el"><span class="text-ice/70 mr-1">01</span>HOME</a>
+        <a href="#about" class="hover:text-chrome transition-colors py-1 interactive-el"><span class="text-ice/70 mr-1">02</span>ABOUT</a>
+        <a href="#archive" class="hover:text-chrome transition-colors py-1 interactive-el"><span class="text-ice/70 mr-1">03</span>ARCHIVE</a>
+        <a href="#links" class="hover:text-chrome transition-colors py-1 interactive-el"><span class="text-ice/70 mr-1">04</span>SOCIALS</a>
+      </div>
+
+      <!-- Right Utilities: Live LCD Clock + Playlist Audio Toggle + Mobile Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Digital Clock Display -->
+        <div class="hidden sm:flex items-center gap-2 lcd-pill rounded-xl px-3 py-1.5 font-mono text-[11px] tracking-wider text-zinc-300" title="Local System Time">
+          <span class="w-1.5 h-1.5 rounded-full bg-zinc-400/80"></span>
+          <span id="lcdDate" class="text-zinc-500">--.--</span>
+          <span class="text-zinc-600">/</span>
+          <span id="lcdTime" class="text-ice">00:00:00</span>
+        </div>
+
+        <!-- Playlist Control (Strictly Click-to-Play, No Autoplay) -->
+        <button
+          id="audioToggleBtn"
+          type="button"
+          aria-label="Toggle playlist music"
+          class="interactive-el lcd-pill rounded-xl px-3 py-1.5 flex items-center gap-2.5 text-xs font-mono text-zinc-300 hover:border-ice/50 hover:text-white transition-all"
+        >
+          <span id="audioIcon" class="text-[10px] text-ice">▶</span>
+          <span id="audioLabel" class="hidden sm:inline tracking-widest text-[10px]">PLAYLIST</span>
+          <span id="eqVisual" class="flex items-end gap-[2px] h-3 w-3.5" aria-hidden="true">
+            <span class="eq-bar w-[2px] h-full bg-ice/80 rounded-full"></span>
+            <span class="eq-bar w-[2px] h-full bg-ice/80 rounded-full"></span>
+            <span class="eq-bar w-[2px] h-full bg-ice/80 rounded-full"></span>
+            <span class="eq-bar w-[2px] h-full bg-ice/80 rounded-full"></span>
+          </span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Open navigation menu"
+          class="md:hidden lcd-pill rounded-xl p-2 text-zinc-300 hover:text-white transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path id="menuIconPath" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden max-w-6xl mx-auto mt-2 glass-panel rounded-2xl p-4 font-mono text-xs tracking-[0.14em] text-zinc-300 space-y-2">
+      <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-white/5 hover:text-white transition-colors"><span class="text-ice/70 mr-2">01</span>HOME</a>
+      <a href="#about" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-white/5 hover:text-white transition-colors"><span class="text-ice/70 mr-2">02</span>ABOUT</a>
+      <a href="#archive" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-white/5 hover:text-white transition-colors"><span class="text-ice/70 mr-2">03</span>ARCHIVE</a>
+      <a href="#links" class="mobile-link block px-3 py-2.5 rounded-xl hover:bg-white/5 hover:text-white transition-colors"><span class="text-ice/70 mr-2">04</span>SOCIALS</a>
+      <div class="pt-2 mt-2 border-t border-white/10 flex items-center justify-between px-3 text-[11px] text-zinc-400">
+        <span>SYS.CLOCK</span>
+        <span id="mobileClock" class="text-ice">00:00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Content Wrapper
+       ======================================================================== -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10">
+
+    <!-- ======================================================================
+         SECTION 01: LANDING / HOME
+         Full-bleed borderless atmospheric backdrop echoing 90s/00s Sony scans
+         ====================================================================== -->
+    <section id="home" class="relative min-h-[88vh] flex flex-col justify-center pt-28 pb-10">
+      <!-- Borderless Right-Bleeding Hero Scan Backdrop (no card frame or border) -->
+      <div id="heroScanSlot" class="scan-slot is-empty hero-scan-backdrop" aria-hidden="true">
+        <div class="caustic-fallback absolute inset-0"></div>
+        <div
+          class="absolute right-[16%] top-[34%] w-[48%] h-[15%] rounded-full opacity-45 blur-xl"
+          style="background: linear-gradient(90deg, rgba(154,196,238,0.05) 0%, rgba(164,208,248,0.52) 48%, rgba(242,245,247,0.75) 62%, rgba(92,140,204,0.18) 100%);"
+        ></div>
+        <img
+          id="heroScanImg"
+          src="images/glasstron.jpg"
+          alt=""
+          class="hero-scan-img absolute inset-0 opacity-0"
+        />
+        <div
+          class="absolute inset-0"
+          style="background: linear-gradient(90deg, #0A0D12 0%, rgba(10,13,18,0.78) 28%, rgba(10,13,18,0.16) 68%, rgba(10,13,18,0.4) 100%), linear-gradient(180deg, rgba(10,13,18,0.45) 0%, transparent 25%, transparent 72%, #0A0D12 100%);"
+        ></div>
+      </div>
+
+      <!-- Foreground Identity, Quote & Actions -->
+      <div class="relative z-10 max-w-2xl space-y-8">
+        <div class="inline-flex items-center gap-2.5 lcd-pill rounded-full px-4 py-1.5 font-mono text-[11px] tracking-[0.18em] text-zinc-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-ice shadow-[0_0_8px_rgba(214,224,233,0.85)]"></span>
+          <span>NODE // PERSONAL DIGITAL SPACE</span>
+        </div>
+
+        <div class="space-y-4">
+          <h1 class="text-6xl sm:text-7xl md:text-8xl font-light tracking-[-0.04em] chrome-text leading-none">
+            skizaah
+          </h1>
+          <p class="font-mono text-sm sm:text-base tracking-[0.14em] text-ice/90">
+            &ldquo;making sense of things, slowly&rdquo;
+          </p>
+        </div>
+
+        <p class="text-sm sm:text-base text-zinc-300/80 font-light leading-relaxed max-w-xl">
+          An ongoing archive of interests, inspirations, and experiences. Somewhere between nostalgic technology, contemporary design, music, photography, and everything that catches my curiosity.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a href="#archive" class="interactive-el metal-card chrome-btn px-6 py-3 rounded-2xl font-mono text-xs tracking-[0.16em] uppercase">
+            Explore Archive ↓
+          </a>
+          <a href="#about" class="interactive-el px-6 py-3 rounded-2xl border border-white/15 bg-black/25 hover:border-white/35 text-zinc-300 hover:text-white font-mono text-xs tracking-[0.16em] uppercase backdrop-blur-sm transition-all">
+            About Me
+          </a>
+        </div>
+      </div>
+
+      <!-- Quiet Floating Print-Ad Micro Caption & Backdrop Swap Trigger -->
+      <div class="relative z-10 mt-auto pt-12 flex flex-wrap items-end justify-between gap-4">
+        <div class="font-mono text-[9px] tracking-[0.2em] text-zinc-500">
+          <span class="text-chrome/70 block">グラストロン・ライト // PLM-A35</span>
+          <span>DROP ANY IMAGE ONTO HERO OR SET BACKDROP</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-upload-slot="hero"
+            class="editorial-upload-trigger interactive-el px-3 py-1.5 rounded-full bg-black/45 hover:bg-white/10 text-zinc-300 hover:text-white font-mono text-[9px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors"
+          >
+            SET BACKDROP
+          </button>
+          <button
+            type="button"
+            data-clear-slot="hero"
+            class="editorial-clear-trigger hidden interactive-el px-2.5 py-1.5 rounded-full bg-black/45 hover:bg-rose-500/20 text-zinc-400 hover:text-rose-200 font-mono text-[9px] tracking-[0.16em] uppercase backdrop-blur-md transition-colors"
+          >
+            RESET
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Bottom Technical Readout -->
+      <div class="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] text-zinc-500">
+        <span class="flex items-center gap-3">
+          <span class="y2k-barcode w-14 opacity-70 hidden sm:inline-block" aria-hidden="true"></span>
+          <span>AESTHETIC // QUIET RETROFUTURISM</span>
+        </span>
+        <span>SCROLL TO ENTER ARCHIVE</span>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         HARDWARE TRANSITION DECK (Sony 2000s Optical MiniDisc & Signal Console)
+         ====================================================================== -->
+    <div id="signalConsole" class="py-4 sm:py-6 reveal">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-white/10 relative overflow-hidden">
+        <!-- Subtle Top Specular Hairline -->
+        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/30 to-transparent pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-6">
+          <!-- Left: Interactive Optical MiniDisc Drive (5-Song Playlist Player) -->
+          <div class="md:col-span-5 flex items-center gap-4">
+            <button
+              id="deckDiscBtn"
+              type="button"
+              title="Click to play or pause playlist"
+              class="relative w-14 h-14 shrink-0 rounded-2xl lcd-pill flex items-center justify-center border border-white/10 hover:border-ice/50 transition-colors group interactive-el"
+            >
+              <svg id="opticalDiscSvg" class="w-10 h-10 disc-spin-idle" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="discChrome" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F2F5F7" stop-opacity="0.9" />
+                    <stop offset="45%" stop-color="#9DA7B1" stop-opacity="0.45" />
+                    <stop offset="75%" stop-color="#2B333D" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#C5C9CC" stop-opacity="0.9" />
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="27" stroke="url(#discChrome)" stroke-width="1.5" fill="#0A0D12" fill-opacity="0.55" />
+                <circle cx="32" cy="32" r="20" stroke="#9DA7B1" stroke-opacity="0.32" stroke-width="0.8" stroke-dasharray="10 6" />
+                <circle cx="32" cy="32" r="13" stroke="#F2F5F7" stroke-opacity="0.25" stroke-width="0.7" />
+                <path d="M32 5 A27 27 0 0 1 56 20" stroke="#F2F5F7" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round" />
+                <circle cx="32" cy="32" r="6.5" stroke="#C5C9CC" stroke-width="1.2" fill="#050608" />
+                <circle cx="32" cy="32" r="2.2" fill="#9DA7B1" />
+              </svg>
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span id="deckTrackCounter" class="font-mono text-[10px] tracking-[0.18em] text-zinc-500">MD // TRK 01/05</span>
+                <div class="flex items-center gap-1">
+                  <button id="prevTrackBtn" type="button" aria-label="Previous track" class="interactive-el lcd-pill px-2 py-0.5 rounded-md font-mono text-[10px] text-zinc-300 hover:text-white hover:border-ice/50 transition-colors">‹</button>
+                  <button id="nextTrackBtn" type="button" aria-label="Next track" class="interactive-el lcd-pill px-2 py-0.5 rounded-md font-mono text-[10px] text-zinc-300 hover:text-white hover:border-ice/50 transition-colors">›</button>
+                </div>
+              </div>
+              <span id="deckTrackTitle" class="block text-sm font-light text-chrome truncate mt-0.5">Something About Us</span>
+              <span id="deckTrackArtist" class="block font-mono text-[10px] tracking-[0.12em] text-zinc-400 truncate">Daft Punk</span>
+              <span id="deckSignalStatus" class="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.14em] text-ice/80 mt-1">
+                <span id="deckStatusDot" class="w-1.5 h-1.5 rounded-full bg-ice/60"></span>
+                <span id="deckStatusText">STANDBY · CLICK DISC TO PLAY</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Center: Live Minimalist Oscilloscope Signal Display -->
+          <div class="md:col-span-4 lcd-pill rounded-2xl px-4 py-3 relative overflow-hidden">
+            <div class="flex items-center justify-between font-mono text-[9px] tracking-[0.18em] text-zinc-500 mb-1.5">
+              <span>SIG // 44.1KHZ</span>
+              <span id="waveModeLabel" class="text-ice/75">IDLE DRIFT</span>
+            </div>
+            <div class="w-full h-11 relative">
+              <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="mt-1.5 pt-1.5 border-t border-white/5 flex items-center justify-between font-mono text-[8px] tracking-[0.2em] text-zinc-600">
+              <span>00</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+            </div>
+          </div>
+
+          <!-- Right: Compact Hardware Telemetry Readout -->
+          <div class="md:col-span-3 flex md:flex-col justify-between gap-2.5 font-mono text-[10px] tracking-[0.16em] text-zinc-400 md:border-l md:border-white/10 md:pl-5">
+            <div>
+              <span class="block text-[9px] text-zinc-500">UNIT // MODEL</span>
+              <span class="text-chrome">SKZ-2000X</span>
+            </div>
+            <div>
+              <span class="block text-[9px] text-zinc-500">PLAYLIST // ROTATION</span>
+              <span class="text-ice">05 TRACKS</span>
+            </div>
+            <div class="hidden sm:block">
+              <span class="block text-[9px] text-zinc-500">MODE // CURATION</span>
+              <span class="text-zinc-300">PUBLIC SYNC</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track Progress & Mini-Monitor Controls Bar -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap sm:flex-nowrap items-center gap-3 font-mono text-[10px] tracking-[0.14em] text-zinc-400">
+          <span id="deckCurrentTime" class="tabular-nums text-zinc-300 w-10 shrink-0">00:00</span>
+          <input
+            id="deckProgress"
+            type="range"
+            min="0"
+            max="100"
+            value="0"
+            step="0.5"
+            aria-label="Seek track position"
+            class="chrome-scrubber deck-scrubber w-full interactive-el"
+          />
+          <span id="deckDuration" class="tabular-nums text-zinc-500 w-10 shrink-0 text-right">00:00</span>
+          <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+            <button
+              id="deckMonitorToggle"
+              type="button"
+              class="interactive-el lcd-pill px-2.5 py-1 rounded-lg text-[9px] tracking-[0.16em] text-zinc-300 hover:text-chrome hover:border-ice/50 transition-colors"
+            >
+              MONITOR
+            </button>
+            <a
+              id="deckYtLink"
+              href="https://www.youtube.com/watch?v=sOS9aOIXPEk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="interactive-el lcd-pill px-2.5 py-1 rounded-lg text-[9px] tracking-[0.16em] text-ice hover:text-white hover:border-ice/60 transition-colors"
+            >
+              YT ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Honest Inline Playback Error Banner (stops auto-skipping on blocked embeds) -->
+        <div id="deckErrorBanner" class="hidden mt-3 rounded-2xl border border-amber-300/25 bg-[#07090C]/85 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.12em]">
+          <span id="deckErrorText" class="text-amber-200/90">PLAYBACK UNAVAILABLE</span>
+          <div class="flex items-center gap-2">
+            <button
+              id="deckRetryBtn"
+              type="button"
+              class="interactive-el px-2.5 py-1 rounded-lg border border-silver/25 bg-white/[0.04] text-chrome hover:border-ice/60 transition-colors"
+            >
+              RETRY
+            </button>
+            <a
+              id="deckErrorYtLink"
+              href="https://www.youtube.com/watch?v=sOS9aOIXPEk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="interactive-el px-2.5 py-1 rounded-lg border border-ice/40 bg-ice/10 text-chrome hover:border-chrome transition-colors"
+            >
+              OPEN ON YOUTUBE ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Collapsible YouTube Mini-Monitor (properly closed iframe & wrappers) -->
+        <div
+          id="deckMonitorDrawer"
+          class="overflow-hidden transition-all duration-500 ease-out max-h-0 opacity-0 pointer-events-none"
+        >
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="w-full sm:w-[256px] shrink-0 aspect-video rounded-2xl overflow-hidden border border-silver/25 bg-[#040506] shadow-inner">
+              <iframe
+                id="ytPlayerMount"
+                class="w-full h-full border-0"
+                title="skizaah background playlist player"
+                src="https://www.youtube.com/embed/sOS9aOIXPEk?enablejsapi=1&controls=1&playsinline=1&rel=0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div class="space-y-2 text-xs text-zinc-400 font-light max-w-md">
+              <p class="font-mono text-[10px] tracking-[0.16em] text-ice/80">MINI-MONITOR // LIVE YOUTUBE STREAM</p>
+              <p class="leading-relaxed">
+                Keep this drawer open to control playback directly. If you see <span class="font-mono text-zinc-300">ERR 153</span> inside Preview or a local <span class="font-mono text-zinc-300">file://</span> window, test it on your live hosted URL or localhost.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Shared File Picker for All 7 Borderless Editorial Scans -->
+    <input id="editorialFileInput" type="file" accept="image/*" class="hidden" />
+
+    <!-- ======================================================================
+         SECTION 02: ABOUT ME & VISUAL REFERENCES
+         Personal note, grouped interests & borderless Sony magazine scans
+         ====================================================================== -->
+    <section id="about" class="py-24 sm:py-32 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <p class="font-mono text-xs tracking-[0.2em] text-ice/80 mb-2">02 // PROFILE</p>
+          <h2 class="text-3xl sm:text-4xl font-light tracking-[-0.02em] chrome-text">About Me</h2>
+        </div>
+        <span class="font-mono text-[11px] tracking-[0.15em] text-zinc-500">LOG // PERSONAL INDEX</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Personal Note / Description -->
+        <div class="lg:col-span-6 glass-panel rounded-3xl p-7 sm:p-9 space-y-5">
+          <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-zinc-500 pb-4 border-b border-white/10">
+            <span>ENTRY // SELF.NOTE</span>
+            <span class="y2k-barcode w-12 opacity-60" aria-hidden="true"></span>
+          </div>
+          <div class="space-y-4 text-sm sm:text-[15px] leading-relaxed text-zinc-300/90 font-light">
+            <p>
+              I’m someone who likes exploring ideas, trying to understand how the world works, and noticing the small details most people walk past. I have a soft spot for technology, design, music, art, and the stories behind the things people make.
+            </p>
+            <p>
+              A lot of my curiosity revolves around how people think and how different perspectives shape the way we experience life. I like questioning things, learning as I go, building small creative projects, and finding references that shift how I see things.
+            </p>
+            <p>
+              I care about appreciating the past, staying grounded in the present, and remaining curious about where things are headed. I’m still figuring it all out at my own pace, enjoying the process and whatever shows up along the way.
+            </p>
+            <p class="text-zinc-400">
+              This is just a quiet corner of the internet for the things I enjoy, what inspires me, and the person I’m becoming.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Grouped Interests & Hobbies Modules -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <p class="font-mono text-[10px] tracking-[0.18em] text-ice/80">01 // MIND &amp; IDEAS</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-zinc-300 font-light">
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Philosophy</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Psychology</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Cognitive Science</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">History</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Storytelling</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <p class="font-mono text-[10px] tracking-[0.18em] text-ice/80">02 // VISUAL &amp; FILM</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-zinc-300 font-light">
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Photography</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Videography</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Cinema</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Anime</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Manga</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <p class="font-mono text-[10px] tracking-[0.18em] text-ice/80">03 // TECH &amp; DESIGN</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-zinc-300 font-light">
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Japanese Design &amp; Architecture</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Technology</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Vintage Electronics</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Creative Projects</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <p class="font-mono text-[10px] tracking-[0.18em] text-ice/80">04 // SOUND &amp; CULTURE</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-zinc-300 font-light">
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Music</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Gaming</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Automobiles</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">JDM Culture</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3 sm:col-span-2">
+            <p class="font-mono text-[10px] tracking-[0.18em] text-ice/80">05 // LIFESTYLE &amp; CURIOSITY</p>
+            <div class="flex flex-wrap gap-1.5 text-xs text-zinc-300 font-light">
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Fitness</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Exploring New Ideas</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Collecting Things</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Discovering Aesthetics</span>
+              <span class="lcd-pill rounded-lg px-2.5 py-1">Learning About the World</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Borderless Editorial Magazine Scan Spread (No card frames or borders) -->
+      <div class="mt-20 sm:mt-28">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.22em] text-ice/80 mb-1.5">EDITORIAL // VISUAL REFERENCES</p>
+            <h3 class="text-2xl sm:text-3xl font-light tracking-[-0.02em] chrome-text">Print Archive</h3>
+          </div>
+          <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500">CLICK TO INSPECT · DROP TO REPLACE</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
+          <!-- Left Tall Scan: Glasstron Lite (PLM-A35) -->
+          <div id="editorialLeftSlot" class="scan-slot is-empty md:col-span-7 space-y-3 relative group">
+            <div class="editorial-scan editorial-scan-feather aspect-[4/5] w-full interactive-el cursor-pointer caustic-fallback">
+              <img
+                id="editorialLeftImg"
+                src="images/glasstron.jpg"
+                alt="Sony PLM-A35 Glasstron Lite editorial scan"
+                class="editorial-scan-img editorial-tone-visor absolute inset-0 opacity-0"
+              />
+              <div class="scan-empty-hint absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-2">
+                <span class="font-mono text-[10px] tracking-[0.22em] text-chrome/80">PLM-A35 // SCAN SLOT</span>
+                <span class="font-mono text-[9px] tracking-[0.16em] text-zinc-400">DROP IMAGE OR CLICK TO SET</span>
+              </div>
+              <div class="scan-controls absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                <button type="button" data-upload-slot="editorialLeft" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-200 font-mono text-[9px] tracking-[0.16em] uppercase backdrop-blur-md transition-colors">SET SCAN</button>
+                <button type="button" data-clear-slot="editorialLeft" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-300 hover:text-rose-200 font-mono text-[9px] backdrop-blur-md transition-colors">✕</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-zinc-500 px-1">
+              <span>PLM-A35 // 1998</span>
+              <span class="text-chrome/70">グラストロン・ライト</span>
+            </div>
+          </div>
+
+          <!-- Right Offset Scan: DR-11 Stereo Headphone -->
+          <div id="editorialRightSlot" class="scan-slot is-empty md:col-span-5 md:mt-20 space-y-3 relative group">
+            <div class="editorial-scan editorial-scan-feather aspect-[4/5] w-full interactive-el cursor-pointer editorial-print-fallback">
+              <img
+                id="editorialRightImg"
+                src="images/dr11.jpg"
+                alt="Sony DR-11 stereo headphone editorial print ad"
+                class="editorial-scan-img editorial-tone-print absolute inset-0 opacity-0"
+              />
+              <div class="scan-empty-hint absolute inset-0 flex flex-col items-center justify-center p-6 text-center gap-2">
+                <span class="font-mono text-[10px] tracking-[0.22em] text-chrome/80">DR-11 // PRINT SLOT</span>
+                <span class="font-mono text-[9px] tracking-[0.16em] text-zinc-400">DROP IMAGE OR CLICK TO SET</span>
+              </div>
+              <div class="scan-controls absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                <button type="button" data-upload-slot="editorialRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-200 font-mono text-[9px] tracking-[0.16em] uppercase backdrop-blur-md transition-colors">SET SCAN</button>
+                <button type="button" data-clear-slot="editorialRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-300 hover:text-rose-200 font-mono text-[9px] backdrop-blur-md transition-colors">✕</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-zinc-500 px-1">
+              <span>DR-11 // AUDIO</span>
+              <span class="text-chrome/70">HIGH FIDELITY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiet Setup Hint & Collapsible All-Scans Manager Drawer -->
+      <div class="mt-12 pt-5 border-t border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="font-mono text-[9px] tracking-[0.16em] text-zinc-500 max-w-2xl leading-relaxed">
+            DROP IMAGES ONTO ANY SLOT TO SYNC LIVE VIA FIREBASE — OR SAVE LOCAL FILES IN <span class="text-zinc-300">images/</span> WHEN HOSTING.
+          </p>
+          <button
+            id="scanMgrToggleBtn"
+            type="button"
+            class="interactive-el lcd-pill px-3.5 py-1.5 rounded-full font-mono text-[9px] tracking-[0.18em] text-chrome hover:border-ice/60 transition-colors"
+          >
+            MANAGE ALL SCANS (07) ↓
+          </button>
+        </div>
+
+        <!-- Unframed Borderless 7-Slot Thumbnail Drop Strip (works on laptop & mobile) -->
+        <div id="scanMgrDrawer" class="scan-mgr-drawer">
+          <div class="pt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            <!-- Hero -->
+            <div data-mgr-slot="hero" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback">
+                <img data-mgr-img="hero" alt="Hero backdrop preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="hero" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>HERO</span>
+                <button type="button" data-clear-slot="hero" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Editorial Left -->
+            <div data-mgr-slot="editorialLeft" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback">
+                <img data-mgr-img="editorialLeft" alt="Editorial left preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="editorialLeft" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>PLM-A35</span>
+                <button type="button" data-clear-slot="editorialLeft" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Editorial Right -->
+            <div data-mgr-slot="editorialRight" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden editorial-print-fallback">
+                <img data-mgr-img="editorialRight" alt="Editorial right preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="editorialRight" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>DR-11</span>
+                <button type="button" data-clear-slot="editorialRight" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Side Left (Archive Gutter) -->
+            <div data-mgr-slot="sideLeft" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback-silver">
+                <img data-mgr-img="sideLeft" alt="Archive left edge preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="sideLeft" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>SIDE-L</span>
+                <button type="button" data-clear-slot="sideLeft" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Side Right (Archive Gutter) -->
+            <div data-mgr-slot="sideRight" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback">
+                <img data-mgr-img="sideRight" alt="Archive right edge preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="sideRight" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>SIDE-R</span>
+                <button type="button" data-clear-slot="sideRight" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Socials Left Gutter -->
+            <div data-mgr-slot="sideSocials" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback-silver">
+                <img data-mgr-img="sideSocials" alt="Socials left edge preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="sideSocials" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>CH-EDGE</span>
+                <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Footer Panoramic Gatefold -->
+            <div data-mgr-slot="footerBleed" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback-horizon">
+                <img data-mgr-img="footerBleed" alt="Footer banner preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="footerBleed" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>OUTRO</span>
+                <button type="button" data-clear-slot="footerBleed" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 font-mono text-[8px] tracking-[0.16em] text-zinc-600">
+            LOCAL FILENAMES // images/glasstron.jpg · dr11.jpg · side-left.jpg · side-right.jpg · side-socials.jpg · footer-banner.jpg
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 03: LIVE PUBLIC ARCHIVE & 6-SPACE COLLECTIONS
+         Photography, Music, Cameras & Tech, Journal, Projects, Inspiration
+         ====================================================================== -->
+    <section id="archive" class="relative isolate py-24 sm:py-32 reveal">
+      <!-- Borderless Left Viewport Bleed -->
+      <div id="sideLeftSlot" class="scan-slot is-empty side-bleed-left top-8 h-[480px] sm:h-[600px] z-[-1]" aria-hidden="true">
+        <div class="caustic-fallback-silver absolute inset-0"></div>
+        <img
+          id="sideLeftImg"
+          src="images/side-left.jpg"
+          alt=""
+          data-parallax="28"
+          class="side-scan-img side-tone-silver side-bleed-parallax absolute inset-0 opacity-0 scale-[1.08]"
+        />
+        <span class="hidden xl:block absolute left-3 bottom-12 writing-vertical font-mono text-[8px] tracking-[0.26em] text-chrome/45 pointer-events-none">
+          音響記憶 // MD-99
+        </span>
+      </div>
+      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 top-12" style="left: calc(50% - 50vw + 14px);">
+        <button type="button" data-upload-slot="sideLeft" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET L</button>
+        <button type="button" data-clear-slot="sideLeft" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
+      </div>
+
+      <!-- Borderless Right Viewport Bleed -->
+      <div id="sideRightSlot" class="scan-slot is-empty side-bleed-right bottom-6 h-[460px] sm:h-[580px] z-[-1]" aria-hidden="true">
+        <div class="caustic-fallback absolute inset-0"></div>
+        <img
+          id="sideRightImg"
+          src="images/side-right.jpg"
+          alt=""
+          data-parallax="-32"
+          class="side-scan-img side-tone-cool side-bleed-parallax absolute inset-0 opacity-0 scale-[1.08]"
+        />
+        <span class="hidden xl:block absolute right-3 top-14 writing-vertical font-mono text-[8px] tracking-[0.26em] text-chrome/45 pointer-events-none">
+          視覚記録 // VAIO-01
+        </span>
+      </div>
+      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-12" style="right: calc(50% - 50vw + 14px);">
+        <button type="button" data-upload-slot="sideRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET R</button>
+        <button type="button" data-clear-slot="sideRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
+      </div>
+
+      <!-- Header & Publishing Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <p class="font-mono text-xs tracking-[0.2em] text-ice/80">03 // LIVE PUBLIC ARCHIVE</p>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md lcd-pill font-mono text-[10px] tracking-widest text-zinc-400">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+              <span id="syncLabel">CONNECTING</span>
+            </span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-light tracking-[-0.02em] chrome-text">Spaces &amp; Collections</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="manageToggleBtn"
+            type="button"
+            class="interactive-el px-3.5 py-2.5 rounded-xl border border-white/10 bg-white/[0.02] hover:border-white/25 text-zinc-400 hover:text-chrome font-mono text-[11px] tracking-[0.14em] transition-all"
+          >
+            MANAGE
+          </button>
+          <button
+            id="openUploadBtn"
+            type="button"
+            class="interactive-el metal-card chrome-btn px-4 py-2.5 rounded-xl font-mono text-[11px] tracking-[0.16em] uppercase flex items-center gap-2"
+          >
+            <span class="text-sm leading-none">+</span>
+            <span>Add Entry</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-Space Hardware Navigation Tabs -->
+      <div id="archiveTabs" class="flex flex-wrap gap-2 mb-6 font-mono text-[11px] tracking-[0.12em]">
+        <button data-space="photo" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-ice/50 bg-ice/10 text-chrome transition-all">01 PHOTOGRAPHY</button>
+        <button data-space="music" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25 transition-all">02 MUSIC</button>
+        <button data-space="gear" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25 transition-all">03 CAMERAS &amp; TECH</button>
+        <button data-space="journal" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25 transition-all">04 JOURNAL</button>
+        <button data-space="projects" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25 transition-all">05 PROJECTS</button>
+        <button data-space="inspiration" class="space-tab interactive-el px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25 transition-all">06 INSPIRATION</button>
+      </div>
+
+      <!-- Active Space Description Strip -->
+      <div class="glass-panel rounded-2xl px-5 py-3.5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p id="spaceSubtitle" class="text-xs sm:text-sm text-zinc-300/90 font-light">
+          Personal photography archive — frames, reflections, and quiet moments.
+        </p>
+        <span id="spaceCount" class="font-mono text-[10px] tracking-[0.16em] text-ice/80 shrink-0">00 ENTRIES</span>
+      </div>
+
+      <!-- Dynamic Archive Grid -->
+      <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 04: SOCIALS / CHANNELS
+         Tactile brushed-metal hardware modules
+         ====================================================================== -->
+    <section id="links" class="relative isolate py-24 sm:py-32 reveal">
+      <!-- Borderless Left Margin Bleed beside Social Channels -->
+      <div id="sideSocialsSlot" class="scan-slot is-empty side-bleed-left top-1/2 -translate-y-1/2 h-[420px] sm:h-[520px] z-[-1]" aria-hidden="true">
+        <div class="caustic-fallback-silver absolute inset-0"></div>
+        <img
+          id="sideSocialsImg"
+          src="images/side-socials.jpg"
+          alt=""
+          data-parallax="20"
+          class="side-scan-img side-tone-cool side-bleed-parallax absolute inset-0 opacity-0 scale-[1.08]"
+        />
+        <span class="hidden xl:block absolute left-3 top-12 writing-vertical font-mono text-[8px] tracking-[0.26em] text-chrome/45 pointer-events-none">
+          通信網 // CH-07
+        </span>
+      </div>
+      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-20" style="left: calc(50% - 50vw + 14px);">
+        <button type="button" data-upload-slot="sideSocials" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET SIDE</button>
+        <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <p class="font-mono text-xs tracking-[0.2em] text-ice/80 mb-2">04 // DIRECTORY</p>
+          <h2 class="text-3xl sm:text-4xl font-light tracking-[-0.02em] chrome-text">Online Presence</h2>
+        </div>
+        <span class="font-mono text-[11px] tracking-[0.15em] text-zinc-500 flex items-center gap-3">
+          <span class="y2k-barcode w-10 opacity-60 hidden sm:inline-block" aria-hidden="true"></span>
+          <span>07 ACTIVE CHANNELS</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/antts.k/" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.01 // VISUALS</span>
+              <span class="text-sm font-medium text-chrome">Instagram</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">@antts.k</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- Spotify -->
+        <a href="https://open.spotify.com/user/31ymynyji4idpb6tuhvq5fnwlfte?nd=1&dlsi=cb74e3f9ed5d44e3" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 10.5c2.6-.7 5.5-.5 8 .8M8.7 13.5c2.1-.5 4.4-.4 6.4.6M9.5 16.3c1.6-.4 3.3-.2 4.8.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.02 // AUDIO</span>
+              <span class="text-sm font-medium text-chrome">Spotify</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">Playlists &amp; Rotation</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- Discord -->
+        <a href="https://discord.com/users/750702135011704844" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M8.5 8.5c2.2-.8 4.8-.8 7 0M6.2 16.2c2.8 1.5 8.8 1.5 11.6 0 .8-2.3.9-5.6-.3-8.4-1.3-.9-2.8-1.4-4.2-1.6l-.5 1c-1.1-.1-2.2-.1-3.3 0l-.5-1c-1.4.2-2.9.7-4.2 1.6-1.2 2.8-1.1 6.1-.3 8.4z" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="9.5" cy="12.5" r="1" fill="currentColor" />
+                <circle cx="14.5" cy="12.5" r="1" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.03 // COMMS</span>
+              <span class="text-sm font-medium text-chrome">Discord</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">Direct Profile</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- YouTube -->
+        <a href="https://www.youtube.com/@skizaah" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <rect x="3" y="6" width="18" height="12" rx="3.5" />
+                <polygon points="10,9.5 15.5,12 10,14.5" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.04 // VIDEO</span>
+              <span class="text-sm font-medium text-chrome">YouTube</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">@skizaah</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- TikTok -->
+        <a href="https://tiktok.com/@skizvision" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M14 4v10.5a3.5 3.5 0 1 1-3-3.46M14 4c.8 2.1 2.4 3.5 4.5 3.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.05 // CLIPS</span>
+              <span class="text-sm font-medium text-chrome">TikTok</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">@skizvision</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- Twitter / X -->
+        <a href="https://x.com/skizaah" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path d="M4 4l16 16M20 4L4 20" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.06 // THOUGHTS</span>
+              <span class="text-sm font-medium text-chrome">X / Twitter</span>
+              <span class="block text-xs text-zinc-400 font-mono mt-0.5">@skizaah</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+
+        <!-- Substack -->
+        <a href="https://substack.com/@skizaah" target="_blank" rel="noopener noreferrer"
+           class="interactive-el metal-card glass-panel rounded-2xl p-5 flex items-center justify-between group sm:col-span-2 lg:col-span-3">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl lcd-pill flex items-center justify-center text-zinc-300 group-hover:text-ice transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M5 5h14M5 9h14M5 13h14v7l-7-3.5L5 20v-7z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-zinc-500 block">CH.07 // LONGFORM &amp; ESSAYS</span>
+              <span class="text-sm font-medium text-chrome">Substack — @skizaah</span>
+              <span class="block text-xs text-zinc-400 font-light mt-0.5">Longer reflections, notes, and curated essays.</span>
+            </div>
+          </div>
+          <span class="font-mono text-xs text-zinc-500 group-hover:text-ice group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">↗</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       Footer (with Borderless Panoramic Gatefold Scan Backdrop)
+       ======================================================================== -->
+  <footer class="relative z-10 overflow-hidden border-t border-white/10 mt-12">
+    <div id="footerBleedSlot" class="scan-slot is-empty footer-bleed-backdrop" aria-hidden="true">
+      <div class="caustic-fallback-horizon absolute inset-0"></div>
+      <img
+        id="footerBleedImg"
+        src="images/footer-banner.jpg"
+        alt=""
+        class="footer-bleed-img absolute inset-0 opacity-0"
+      />
+    </div>
+    <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] tracking-[0.14em] text-zinc-400">
+      <div class="flex items-center gap-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-ice/70"></span>
+        <span>SKIZAAH // MAKING SENSE OF THINGS, SLOWLY</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <button type="button" data-upload-slot="footerBleed" class="editorial-upload-trigger interactive-el text-[9px] tracking-[0.18em] text-zinc-500 hover:text-chrome transition-colors uppercase">SET OUTRO</button>
+        <span id="footerYear">© 2026</span>
+        <a href="#home" class="interactive-el text-zinc-300 hover:text-chrome transition-colors">TOP ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       Expandable Lightbox Modal for Archive Items
+       ======================================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-[#030405]/80 backdrop-blur-md opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="lightboxCard" class="glass-panel rounded-3xl max-w-2xl w-full overflow-hidden transform scale-95 transition-transform duration-300">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 font-mono text-[11px] tracking-[0.16em] text-zinc-400">
+        <span id="modalSerial">ARC // 00</span>
+        <button id="closeModalBtn" type="button" class="interactive-el px-2.5 py-1 rounded-lg hover:bg-white/10 text-zinc-300 hover:text-white transition-colors">
+          ESC ✕
+        </button>
+      </div>
+
+      <div id="modalVisual" class="w-full aspect-[16/9] bg-[#07090C] flex items-center justify-center border-b border-white/10 overflow-hidden">
+        <!-- Injected artwork / expanded view -->
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="modalTitle" class="text-xl sm:text-2xl font-light text-chrome"></h3>
+          <span id="modalMeta" class="font-mono text-[10px] tracking-[0.16em] px-2.5 py-1 rounded-md lcd-pill text-ice"></span>
+        </div>
+        <p id="modalDesc" class="text-sm sm:text-[15px] leading-relaxed text-zinc-300/90 font-light whitespace-pre-line"></p>
+        <div id="modalFooter" class="pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-zinc-500">
+          <span id="modalDate"></span>
+          <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="interactive-el text-ice hover:text-white transition-colors hidden">OPEN LINK ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       In-Site Archive Publisher Modal (+ Add Entry)
+       ======================================================================== -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-[#030405]/80 backdrop-blur-md opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div id="uploadCard" class="glass-panel rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto transform scale-95 transition-transform duration-300">
+      <div class="sticky top-0 z-10 bg-[#0A0D12]/95 backdrop-blur-md flex items-center justify-between px-6 py-4 border-b border-white/10 font-mono text-[11px] tracking-[0.16em] text-zinc-400">
+        <span id="uploadModalTitle">PUBLISHER // NEW ARCHIVE ENTRY</span>
+        <button id="closeUploadBtn" type="button" class="interactive-el px-2.5 py-1 rounded-lg hover:bg-white/10 text-zinc-300 hover:text-white transition-colors">
+          ESC ✕
+        </button>
+      </div>
+
+      <form id="publishForm" class="p-6 sm:p-7 space-y-5">
+        <div class="space-y-1.5">
+          <label for="entrySpace" class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">Destination Space</label>
+          <select id="entrySpace" class="hardware-input w-full rounded-xl px-3.5 py-2.5 text-sm font-sans">
+            <option value="photo">01 // Personal Photography Archive</option>
+            <option value="music">02 // Music — Albums &amp; Listening</option>
+            <option value="gear">03 // Cameras, Gaming &amp; Tech Collection</option>
+            <option value="journal">04 // Journal &amp; Thoughts</option>
+            <option value="projects">05 // Personal Projects</option>
+            <option value="inspiration">06 // Curated Visual Inspiration</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="entryTitle" id="labelTitle" class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">Title *</label>
+            <input id="entryTitle" type="text" required maxlength="90" placeholder="e.g. Rain over Shibuya" class="hardware-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="entryMeta" id="labelMeta" class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">Camera / Spec / Artist</label>
+            <input id="entryMeta" type="text" maxlength="60" placeholder="e.g. Ricoh GR III · f/2.8" class="hardware-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">Image (Upload or Paste URL)</label>
+            <span id="imageOptionalTag" class="font-mono text-[10px] text-zinc-500">AUTO-OPTIMIZED FOR WEB</span>
+          </div>
+
+          <label for="entryFile" class="interactive-el block rounded-2xl border border-dashed border-white/20 hover:border-ice/60 bg-black/30 p-4 text-center cursor-pointer transition-colors">
+            <input id="entryFile" type="file" accept="image/*" class="hidden" />
+            <div id="uploadPreviewWrap" class="hidden mb-3">
+              <img id="uploadPreviewImg" src="" alt="Upload preview" class="max-h-44 mx-auto rounded-xl object-contain border border-white/10" />
+            </div>
+            <p id="fileDropText" class="font-mono text-xs text-zinc-300">Click to select an image from your device</p>
+            <p class="font-mono text-[10px] text-zinc-500 mt-1">JPG, PNG, WEBP — automatically compressed for fast public loading</p>
+          </label>
+
+          <input id="entryImageUrl" type="url" placeholder="Or paste a direct image URL (https://...)" class="hardware-input w-full rounded-xl px-3.5 py-2 text-xs font-mono" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="entryDesc" id="labelDesc" class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">Notes / Description</label>
+          <textarea id="entryDesc" rows="4" maxlength="1600" placeholder="Write a caption, thoughts, specs, or reflections..." class="hardware-input w-full rounded-xl px-3.5 py-2.5 text-sm leading-relaxed"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="entryLink" class="block font-mono text-[10px] tracking-[0.18em] text-zinc-400 uppercase">External Link (Optional — Spotify, YouTube, Project URL)</label>
+          <input id="entryLink" type="url" placeholder="https://..." class="hardware-input w-full rounded-xl px-3.5 py-2 text-xs font-mono" />
+        </div>
+
+        <div class="pt-3 border-t border-white/10 flex items-center justify-end gap-3">
+          <button type="button" id="cancelUploadBtn" class="interactive-el px-4 py-2.5 rounded-xl font-mono text-xs text-zinc-400 hover:text-chrome transition-colors">
+            CANCEL
+          </button>
+          <button type="submit" id="publishSubmitBtn" class="interactive-el metal-card chrome-btn px-6 py-2.5 rounded-xl font-mono text-xs tracking-[0.16em] uppercase">
+            PUBLISH LIVE
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Subtle Status Toast Notification (No browser alert() / confirm())
+       ======================================================================== -->
+  <div id="statusToast" class="fixed bottom-6 right-6 z-[60] hidden glass-panel rounded-2xl px-4 py-3 font-mono text-xs tracking-wider text-chrome border border-ice/40 shadow-2xl">
+    <span id="statusToastText"></span>
+  </div>
+
+  <!-- ========================================================================
+       Application Script (ES Module with Live Public Cloud Sync)
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc, setDoc, deleteDoc, doc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    /* ----------------------------------------------------------------------
+       1. Space Metadata & Starter Entries
+       ---------------------------------------------------------------------- */
+    const spaceConfig = {
+      photo: {
+        label: 'PHOTOGRAPHY',
+        subtitle: 'Personal photography archive — frames, reflections, and quiet moments.',
+        titlePlaceholder: 'e.g. Overcast Glass, Shibuya',
+        metaPlaceholder: 'e.g. Ricoh GR III · f/2.8 · ISO 400',
+        descPlaceholder: 'Location, mood, or story behind the frame...',
+        gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6',
+      },
+      music: {
+        label: 'MUSIC',
+        subtitle: 'Favorite albums & current rotation — browse in Chrome Cover Flow.',
+        titlePlaceholder: 'e.g. Discovery',
+        metaPlaceholder: 'e.g. Daft Punk · 2001',
+        descPlaceholder: 'Why this album means something to you or favorite tracks...',
+        gridClass: 'block',
+      },
+      gear: {
+        label: 'CAMERAS & TECH',
+        subtitle: 'A personal collection of cameras, gaming handhelds, and vintage electronics.',
+        titlePlaceholder: 'e.g. Sony MZ-R900 MiniDisc',
+        metaPlaceholder: 'e.g. AUDIO / CAMERA / CONSOLE',
+        descPlaceholder: 'Build details, why you own it, or how it feels to use...',
+        gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6',
+      },
+      journal: {
+        label: 'JOURNAL',
+        subtitle: 'Unrushed notes, essays, and thoughts — making sense of things, slowly.',
+        titlePlaceholder: 'e.g. On quiet objects and permanence',
+        metaPlaceholder: 'e.g. REFLECTION / NOTE',
+        descPlaceholder: 'Write your thoughts here...',
+        gridClass: 'grid grid-cols-1 md:grid-cols-2 gap-6',
+      },
+      projects: {
+        label: 'PROJECTS',
+        subtitle: 'Creative experiments, builds, videos, and ongoing personal work.',
+        titlePlaceholder: 'e.g. skizaah Archive v2',
+        metaPlaceholder: 'e.g. ACTIVE / COMPLETED / CONCEPT',
+        descPlaceholder: 'What you built, tools used, and what inspired it...',
+        gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6',
+      },
+      inspiration: {
+        label: 'INSPIRATION',
+        subtitle: 'Curated visual references — Japanese architecture, JDM, cinema, and 2000s design.',
+        titlePlaceholder: 'e.g. 2001 Sony Industrial Catalog',
+        metaPlaceholder: 'e.g. ARCHITECTURE / JDM / CINEMA',
+        descPlaceholder: 'What caught your eye about this reference...',
+        gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6',
+      },
+    };
+
+    const starterEntries = [];
+
+    /* ----------------------------------------------------------------------
+       2. Cloud Sync State (Public Gallery Persistence)
+       ---------------------------------------------------------------------- */
+    const appId = 'skizaah-archive';
+    const firebaseConfig = {
+      apiKey: "AIzaSyDh3demPctnS1XB1AdrOSMbhtXLna8UvZI",
+      authDomain: "skizaah.firebaseapp.com",
+      projectId: "skizaah",
+      storageBucket: "skizaah.firebasestorage.app",
+      messagingSenderId: "1044480490571",
+      appId: "1:1044480490571:web:5402d1dfc75be46a2a61ce"
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudReady = false;
+    let liveEntries = [];
+    let activeSpace = 'photo';
+    let manageMode = false;
+    let pendingDeleteId = null;
+    let compressedImageData = '';
+    let coverFlowIndex = 0;
+
+    // DOM References
+    const syncDot = document.getElementById('syncDot');
+    const syncLabel = document.getElementById('syncLabel');
+    const archiveGrid = document.getElementById('archiveGrid');
+    const spaceSubtitle = document.getElementById('spaceSubtitle');
+    const spaceCount = document.getElementById('spaceCount');
+    const manageToggleBtn = document.getElementById('manageToggleBtn');
+    const openUploadBtn = document.getElementById('openUploadBtn');
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('statusToast');
+      const text = document.getElementById('statusToastText');
+      if (!toast || !text) return;
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function setSyncStatus(state, label) {
+      if (!syncDot || !syncLabel) return;
+      syncLabel.textContent = label;
+      syncDot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        state === 'live'
+          ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]'
+          : state === 'local'
+            ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
+            : 'bg-zinc-500'
+      );
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Sanitize user-submitted links & image sources against javascript: / unsafe schemes
+    function safeUrl(raw = '', allowDataImage = false) {
+      const val = String(raw).trim();
+      if (!val) return '';
+      if (allowDataImage && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(val)) {
+        return val;
+      }
+      if (/^images\/[\w.\-/]+$/i.test(val)) {
+        return val;
+      }
+      try {
+        const parsed = new URL(val, window.location.origin);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (err) {
+        return '';
+      }
+      return '';
+    }
+
+    /* ----------------------------------------------------------------------
+       3. Initialize Firebase Auth & Live Firestore Listener
+       ---------------------------------------------------------------------- */
+    async function initCloudSync() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        try {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+        } catch (authErr) {
+          console.warn('Auth notice (continuing with public rules if open):', authErr.code || authErr.message);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+        });
+
+        const entriesCol = collection(db, 'artifacts', appId, 'public', 'data', 'entries');
+        onSnapshot(
+          entriesCol,
+          (snapshot) => {
+            const fetched = [];
+            snapshot.forEach((docSnap) => {
+              fetched.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            liveEntries = fetched;
+            isCloudReady = true;
+            setSyncStatus('live', 'LIVE PUBLIC');
+            renderArchive();
+          },
+          (err) => {
+            console.error('Firestore listener error:', err);
+            isCloudReady = false;
+            setSyncStatus('local', 'LOCAL PREVIEW');
+            renderArchive();
+          }
+        );
+
+        listenEditorialScans();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncStatus('local', 'LOCAL PREVIEW');
+        renderArchive();
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       4. Render Active Archive Space
+       ---------------------------------------------------------------------- */
+    function getEntriesForSpace(space) {
+      const liveForSpace = liveEntries.filter((item) => item.space === space);
+      const seedForSpace = starterEntries.filter((item) => item.space === space);
+      return [...liveForSpace, ...seedForSpace];
+    }
+
+    function renderArchive() {
+      if (!archiveGrid || !spaceSubtitle || !spaceCount) return;
+      const cfg = spaceConfig[activeSpace] || spaceConfig.photo;
+      const items = getEntriesForSpace(activeSpace);
+
+      spaceSubtitle.textContent = cfg.subtitle;
+      spaceCount.textContent = `${String(items.length).padStart(2, '0')} ${items.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
+      archiveGrid.className = cfg.gridClass;
+
+      if (activeSpace === 'music') {
+        renderMusicCoverFlow(items);
+        return;
+      }
+
+      if (!items.length) {
+        archiveGrid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-10 text-center space-y-3">
+            <p class="font-mono text-xs tracking-[0.18em] text-zinc-400">NO ENTRIES YET</p>
+            <p class="text-sm text-zinc-500 font-light">Click <span class="text-ice font-mono">+ ADD ENTRY</span> to publish to ${cfg.label}.</p>
+          </div>
+        `;
+        return;
+      }
+
+      archiveGrid.innerHTML = items.map((item, idx) => {
+        const serial = `${cfg.label.slice(0, 3)} // ${String(idx + 1).padStart(2, '0')}`;
+        const isJournal = activeSpace === 'journal';
+        const aspectClass = 'aspect-[16/10]';
+        const imgSrc = safeUrl(item.imageUrl, true);
+
+        let visualBlock = '';
+        if (!isJournal || imgSrc) {
+          if (imgSrc) {
+            visualBlock = `
+              <div class="${aspectClass} w-full bg-[#07090C] overflow-hidden border-b border-white/10 relative">
+                <img
+                  src="${escapeHtml(imgSrc)}"
+                  alt="${escapeHtml(item.title)}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='https://placehold.co/800x500/0A0D12/C5C9CC?text=IMAGE+UNAVAILABLE';"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+              </div>
+            `;
+          } else if (item.svgArtwork) {
+            visualBlock = `
+              <div class="${aspectClass} w-full bg-[#07090C] overflow-hidden border-b border-white/10">
+                ${item.svgArtwork}
+              </div>
+            `;
+          }
+        }
+
+        let deleteControl = '';
+        if (manageMode && !item.isSeed) {
+          const isConfirming = pendingDeleteId === item.id;
+          deleteControl = `
+            <button
+              type="button"
+              data-delete-id="${escapeHtml(item.id)}"
+              class="delete-entry-btn interactive-el px-2.5 py-1 rounded-lg font-mono text-[10px] tracking-widest border transition-all ${
+                isConfirming
+                  ? 'border-rose-400/70 bg-rose-500/20 text-rose-200'
+                  : 'border-white/15 bg-black/50 text-zinc-300 hover:border-rose-400/50 hover:text-rose-200'
+              }"
+            >
+              ${isConfirming ? 'CONFIRM DELETE?' : 'DELETE'}
+            </button>
+          `;
+        } else if (manageMode && item.isSeed) {
+          deleteControl = `<span class="font-mono text-[9px] tracking-widest text-zinc-600">STARTER</span>`;
+        }
+
+        return `
+          <article
+            data-entry-id="${escapeHtml(item.id)}"
+            class="archive-card interactive-el metal-card glass-panel rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group"
+          >
+            <div>
+              ${visualBlock}
+              <div class="p-6 space-y-3">
+                <div class="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] text-zinc-500">
+                  <span>${serial}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-ice/80 truncate max-w-[160px]">${escapeHtml(item.meta || cfg.label)}</span>
+                    ${deleteControl}
+                  </div>
+                </div>
+                <h3 class="text-lg font-light text-chrome group-hover:text-white transition-colors leading-snug">
+                  ${escapeHtml(item.title)}
+                </h3>
+                ${item.description ? `<p class="text-xs sm:text-sm text-zinc-400 font-light leading-relaxed line-clamp-3">${escapeHtml(item.description)}</p>` : ''}
+              </div>
+            </div>
+            <div class="px-6 py-3.5 border-t border-white/10 flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-zinc-500">
+              <span>${escapeHtml(item.dateLabel || 'ARCHIVED')}</span>
+              <span class="text-zinc-400 group-hover:text-ice transition-colors">INSPECT ↗</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      attachCardListeners(items);
+    }
+
+    /* ----------------------------------------------------------------------
+       4B. Chrome & Silver iPod Cover Flow Renderer (02 MUSIC Space)
+       ---------------------------------------------------------------------- */
+    function renderMusicCoverFlow(items) {
+      if (!items.length) {
+        archiveGrid.innerHTML = `
+          <div class="coverflow-chassis rounded-3xl overflow-hidden">
+            <div class="coverflow-topbar px-5 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-sm font-semibold tracking-tight text-[#0A0D12]">Cover Flow</span>
+                <span class="font-mono text-[10px] tracking-[0.14em] text-[#2B333D] hidden sm:inline">// FAVORITE ALBUMS</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-[10px] tracking-widest text-[#2B333D]">00 / 00</span>
+                <div class="flex items-center" aria-hidden="true">
+                  <div class="w-6 h-3 rounded-[3px] border border-[#0A0D12]/60 p-[1.5px] bg-[#F2F5F7]/70">
+                    <div class="w-full h-full rounded-[1px] bg-gradient-to-b from-[#9DA7B1] to-[#2B333D]"></div>
+                  </div>
+                  <div class="w-[2px] h-1.5 bg-[#0A0D12]/60 rounded-r-sm ml-[1px]"></div>
+                </div>
+              </div>
+            </div>
+            <div class="coverflow-stage px-6 py-16 text-center space-y-4">
+              <div class="w-40 h-40 mx-auto rounded-xl coverflow-art-frame flex flex-col items-center justify-center gap-2 text-zinc-400">
+                <svg class="w-10 h-10 text-silver/60" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+                <span class="font-mono text-[9px] tracking-[0.18em] text-silver/70">EMPTY TRAY</span>
+              </div>
+              <div class="space-y-1">
+                <p class="text-base font-light text-chrome">No favorite albums yet</p>
+                <p class="text-xs text-zinc-400 font-light">Click <span class="text-chrome font-mono">+ ADD ENTRY</span> to add album covers to Cover Flow.</p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (coverFlowIndex >= items.length) coverFlowIndex = items.length - 1;
+      if (coverFlowIndex < 0) coverFlowIndex = 0;
+
+      const activeItem = items[coverFlowIndex];
+      const activeLink = safeUrl(activeItem.link, false);
+
+      const cardsHtml = items.map((item, idx) => {
+        const coverSrc = safeUrl(item.imageUrl, true);
+        const coverVisual = coverSrc
+          ? `<img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover select-none" draggable="false" onerror="this.onerror=null;this.src='https://placehold.co/600x600/0A0D12/F2F5F7?text=ALBUM';" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#2B333D] via-[#0A0D12] to-[#050608]">
+               <svg class="w-10 h-10 text-silver/70 mb-2" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24">
+                 <circle cx="12" cy="12" r="9" />
+                 <circle cx="12" cy="12" r="2.5" />
+               </svg>
+               <span class="font-mono text-[10px] tracking-wider text-chrome line-clamp-2">${escapeHtml(item.title)}</span>
+             </div>`;
+
+        return `
+          <div
+            class="coverflow-card interactive-el cursor-pointer w-[170px] sm:w-[220px] md:w-[248px]"
+            data-cf-index="${idx}"
+            data-entry-id="${escapeHtml(item.id)}"
+          >
+            <div class="coverflow-art-frame aspect-square w-full rounded-[6px] overflow-hidden relative">
+              ${coverVisual}
+              <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(135deg, rgba(242,245,247,0.22) 0%, rgba(242,245,247,0) 42%);"></div>
+            </div>
+            <div class="coverflow-reflection aspect-square w-full mt-1.5 rounded-[6px] overflow-hidden h-[52px] sm:h-[68px]">
+              ${coverVisual}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      archiveGrid.innerHTML = `
+        <div class="coverflow-chassis rounded-3xl overflow-hidden select-none">
+          <div class="coverflow-topbar px-5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-sm sm:text-[15px] font-semibold tracking-tight text-[#0A0D12]">Cover Flow</span>
+              <span class="font-mono text-[10px] tracking-[0.14em] text-[#2B333D] hidden sm:inline">// CHROME ARCHIVE</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="cfCounter" class="font-mono text-[10px] font-medium tracking-widest text-[#0A0D12]">${String(coverFlowIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}</span>
+              <div class="flex items-center" title="Chrome Deck Power" aria-hidden="true">
+                <div class="w-6 h-3 rounded-[3px] border border-[#0A0D12]/65 p-[1.5px] bg-[#F2F5F7]/80">
+                  <div class="w-[82%] h-full rounded-[1px] bg-gradient-to-b from-[#d8e0e6] via-[#9DA7B1] to-[#2B333D]"></div>
+                </div>
+                <div class="w-[2px] h-1.5 bg-[#0A0D12]/65 rounded-r-sm ml-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="coverFlowStage" class="coverflow-stage relative h-[300px] sm:h-[360px] md:h-[390px] w-full overflow-hidden">
+            <div class="coverflow-floor absolute inset-x-0 bottom-0 h-[34%] pointer-events-none"></div>
+            ${cardsHtml}
+            <button id="cfPrevBtn" type="button" aria-label="Previous album" class="interactive-el absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full lcd-pill border border-silver/35 text-chrome hover:border-chrome hover:text-white flex items-center justify-center font-mono text-base transition-all">‹</button>
+            <button id="cfNextBtn" type="button" aria-label="Next album" class="interactive-el absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full lcd-pill border border-silver/35 text-chrome hover:border-chrome hover:text-white flex items-center justify-center font-mono text-base transition-all">›</button>
+          </div>
+
+          <div class="bg-gradient-to-b from-[#0E1217] to-[#07090C] border-t border-silver/20 px-6 py-5 flex flex-col items-center text-center gap-3.5">
+            <div class="space-y-1 max-w-lg">
+              <h3 id="cfActiveTitle" class="text-lg sm:text-xl font-medium tracking-tight chrome-text">${escapeHtml(activeItem.title)}</h3>
+              <p id="cfActiveMeta" class="font-mono text-xs tracking-[0.14em] text-silver">${escapeHtml(activeItem.meta || 'ALBUM')}</p>
+            </div>
+
+            ${items.length > 1 ? `
+              <div class="w-full max-w-xs flex items-center gap-3">
+                <input id="cfScrubber" type="range" min="0" max="${items.length - 1}" value="${coverFlowIndex}" class="chrome-scrubber w-full interactive-el" aria-label="Browse albums" />
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button id="cfInspectBtn" type="button" class="interactive-el px-4 py-1.5 rounded-xl border border-silver/30 bg-white/[0.04] hover:border-chrome/70 text-chrome font-mono text-[10px] tracking-[0.16em] uppercase transition-all">
+                Inspect Notes ↗
+              </button>
+              <a id="cfListenLink" href="${activeLink ? escapeHtml(activeLink) : '#'}" target="_blank" rel="noopener noreferrer" class="interactive-el px-4 py-1.5 rounded-xl border border-ice/40 bg-ice/10 hover:border-chrome text-chrome font-mono text-[10px] tracking-[0.16em] uppercase transition-all ${activeLink ? '' : 'hidden'}">
+                Listen ↗
+              </a>
+              <span id="cfManageWrap" class="contents"></span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const updateCoverFlowMeta = () => {
+        const current = items[coverFlowIndex];
+        if (!current) return;
+        const cfCounter = document.getElementById('cfCounter');
+        const cfActiveTitle = document.getElementById('cfActiveTitle');
+        const cfActiveMeta = document.getElementById('cfActiveMeta');
+        const cfScrubber = document.getElementById('cfScrubber');
+        const cfListenLink = document.getElementById('cfListenLink');
+        const cfManageWrap = document.getElementById('cfManageWrap');
+
+        if (cfCounter) cfCounter.textContent = `${String(coverFlowIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+        if (cfActiveTitle) cfActiveTitle.textContent = current.title || 'Untitled';
+        if (cfActiveMeta) cfActiveMeta.textContent = current.meta || 'ALBUM';
+        if (cfScrubber && Number(cfScrubber.value) !== coverFlowIndex) {
+          cfScrubber.value = String(coverFlowIndex);
+        }
+        if (cfListenLink) {
+          const safeListen = safeUrl(current.link, false);
+          if (safeListen) {
+            cfListenLink.href = safeListen;
+            cfListenLink.classList.remove('hidden');
+          } else {
+            cfListenLink.classList.add('hidden');
+          }
+        }
+        if (cfManageWrap) {
+          if (manageMode && !current.isSeed) {
+            const isConfirming = pendingDeleteId === current.id;
+            cfManageWrap.innerHTML = `
+              <button
+                type="button"
+                data-delete-id="${escapeHtml(current.id)}"
+                class="delete-entry-btn interactive-el px-3 py-1 rounded-lg font-mono text-[10px] tracking-widest border transition-all ${
+                  isConfirming
+                    ? 'border-rose-400/70 bg-rose-500/20 text-rose-200'
+                    : 'border-white/20 bg-black/40 text-zinc-300 hover:border-rose-400/60 hover:text-rose-200'
+                }"
+              >
+                ${isConfirming ? 'CONFIRM DELETE?' : 'DELETE ALBUM'}
+              </button>
+            `;
+            attachDeleteListeners();
+          } else {
+            cfManageWrap.innerHTML = '';
+          }
+        }
+      };
+
+      const updateCoverFlowPositions = () => {
+        const isMobile = window.innerWidth < 640;
+        const baseShift = isMobile ? 115 : 168;
+        const stepShift = isMobile ? 48 : 74;
+
+        archiveGrid.querySelectorAll('.coverflow-card').forEach((card) => {
+          const idx = Number(card.getAttribute('data-cf-index'));
+          const offset = idx - coverFlowIndex;
+          const absOffset = Math.abs(offset);
+
+          let translateX = 0;
+          let translateZ = 0;
+          let rotateY = 0;
+          let scale = 1;
+          let opacity = 1;
+
+          if (offset === 0) {
+            translateX = 0;
+            translateZ = 90;
+            rotateY = 0;
+            scale = 1;
+            opacity = 1;
+            card.classList.add('is-center');
+          } else {
+            const dir = offset > 0 ? 1 : -1;
+            translateX = dir * (baseShift + (absOffset - 1) * stepShift);
+            translateZ = -80 - absOffset * 32;
+            rotateY = dir * -60;
+            scale = Math.max(0.72, 0.86 - (absOffset - 1) * 0.04);
+            opacity = absOffset > 4 ? 0 : Math.max(0.28, 0.92 - (absOffset - 1) * 0.18);
+            card.classList.remove('is-center');
+          }
+
+          card.style.zIndex = String(25 - absOffset);
+          card.style.opacity = String(opacity);
+          card.style.pointerEvents = absOffset > 4 ? 'none' : 'auto';
+          card.style.filter = offset === 0 ? 'brightness(1.04)' : 'brightness(0.76) saturate(0.88)';
+          card.style.transform = `translate(-50%, -56%) translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        });
+      };
+
+      // In-place update keeps the scrubber slider smooth while dragging
+      const stepCoverFlow = (newIdx) => {
+        const clamped = Math.max(0, Math.min(items.length - 1, newIdx));
+        if (clamped === coverFlowIndex) return;
+        coverFlowIndex = clamped;
+        pendingDeleteId = null;
+        updateCoverFlowPositions();
+        updateCoverFlowMeta();
+      };
+
+      updateCoverFlowPositions();
+      updateCoverFlowMeta();
+
+      archiveGrid.querySelectorAll('.coverflow-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-cf-index'));
+          if (idx === coverFlowIndex) {
+            openLightbox(items[idx]);
+          } else {
+            stepCoverFlow(idx);
+          }
+        });
+      });
+
+      document.getElementById('cfPrevBtn')?.addEventListener('click', () => stepCoverFlow(coverFlowIndex - 1));
+      document.getElementById('cfNextBtn')?.addEventListener('click', () => stepCoverFlow(coverFlowIndex + 1));
+      document.getElementById('cfInspectBtn')?.addEventListener('click', () => {
+        if (items[coverFlowIndex]) openLightbox(items[coverFlowIndex]);
+      });
+      document.getElementById('cfScrubber')?.addEventListener('input', (e) => {
+        stepCoverFlow(Number(e.target.value));
+      });
+
+      const stage = document.getElementById('coverFlowStage');
+      let touchStartX = 0;
+      stage?.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      stage?.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) {
+          stepCoverFlow(coverFlowIndex + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+    }
+
+    function attachDeleteListeners() {
+      archiveGrid.querySelectorAll('.delete-entry-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-delete-id');
+          if (pendingDeleteId !== id) {
+            pendingDeleteId = id;
+            renderArchive();
+            return;
+          }
+
+          pendingDeleteId = null;
+          if (isCloudReady && db) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'entries', id));
+              showToast('ENTRY REMOVED FROM PUBLIC ARCHIVE');
+            } catch (err) {
+              console.error('Delete failed:', err);
+              showToast('DELETE FAILED — CHECK FIRESTORE RULES');
+            }
+          } else {
+            liveEntries = liveEntries.filter((it) => it.id !== id);
+            renderArchive();
+            showToast('ENTRY REMOVED (LOCAL PREVIEW)');
+          }
+        });
+      });
+    }
+
+    function attachCardListeners(items) {
+      archiveGrid.querySelectorAll('.archive-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.delete-entry-btn')) return;
+          const id = card.getAttribute('data-entry-id');
+          const entry = items.find((it) => it.id === id);
+          if (entry) openLightbox(entry);
+        });
+      });
+      attachDeleteListeners();
+    }
+
+    /* ----------------------------------------------------------------------
+       5. Space Tabs & Manage Toggle
+       ---------------------------------------------------------------------- */
+    document.querySelectorAll('.space-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeSpace = tab.getAttribute('data-space');
+        pendingDeleteId = null;
+        document.querySelectorAll('.space-tab').forEach((t) => {
+          const isActive = t.getAttribute('data-space') === activeSpace;
+          t.className = 'space-tab interactive-el px-3.5 py-2 rounded-xl border transition-all ' + (
+            isActive
+              ? 'border-ice/50 bg-ice/10 text-chrome'
+              : 'border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25'
+          );
+        });
+        renderArchive();
+      });
+    });
+
+    manageToggleBtn?.addEventListener('click', () => {
+      manageMode = !manageMode;
+      pendingDeleteId = null;
+      manageToggleBtn.textContent = manageMode ? 'DONE' : 'MANAGE';
+      manageToggleBtn.classList.toggle('border-ice/60', manageMode);
+      manageToggleBtn.classList.toggle('text-ice', manageMode);
+      renderArchive();
+    });
+
+    /* ----------------------------------------------------------------------
+       6. Lightbox Modal
+       ---------------------------------------------------------------------- */
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxCard = document.getElementById('lightboxCard');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openLightbox(entry) {
+      if (!lightboxModal || !lightboxCard) return;
+      const cfg = spaceConfig[entry.space] || spaceConfig.photo;
+      document.getElementById('modalSerial').textContent = `${entry.spaceLabel || cfg.label} // ARCHIVE ITEM`;
+      document.getElementById('modalTitle').textContent = entry.title || 'Untitled';
+      document.getElementById('modalMeta').textContent = entry.meta || cfg.label;
+      document.getElementById('modalDesc').textContent = entry.description || '';
+      document.getElementById('modalDate').textContent = entry.dateLabel || '';
+
+      const modalVisual = document.getElementById('modalVisual');
+      const imgSrc = safeUrl(entry.imageUrl, true);
+      if (imgSrc) {
+        modalVisual.classList.remove('hidden');
+        modalVisual.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(entry.title)}" class="w-full h-full object-contain bg-[#07090C]" />`;
+      } else if (entry.svgArtwork) {
+        modalVisual.classList.remove('hidden');
+        modalVisual.innerHTML = entry.svgArtwork;
+      } else {
+        modalVisual.classList.add('hidden');
+        modalVisual.innerHTML = '';
+      }
+
+      const modalLink = document.getElementById('modalLink');
+      const validLink = safeUrl(entry.link, false);
+      if (validLink) {
+        modalLink.href = validLink;
+        modalLink.classList.remove('hidden');
+      } else {
+        modalLink.classList.add('hidden');
+      }
+
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        lightboxModal.classList.remove('opacity-0');
+        lightboxCard.classList.remove('scale-95');
+      });
+    }
+
+    function closeLightbox() {
+      if (!lightboxModal || !lightboxCard) return;
+      lightboxModal.classList.add('opacity-0');
+      lightboxCard.classList.add('scale-95');
+      setTimeout(() => {
+        lightboxModal.classList.add('hidden');
+        lightboxModal.classList.remove('flex');
+      }, 280);
+    }
+
+    closeModalBtn?.addEventListener('click', closeLightbox);
+    lightboxModal?.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    /* ----------------------------------------------------------------------
+       7. In-Site Publisher Modal (+ Add Entry) & Image Compression
+       ---------------------------------------------------------------------- */
+    const uploadModal = document.getElementById('uploadModal');
+    const uploadCard = document.getElementById('uploadCard');
+    const closeUploadBtn = document.getElementById('closeUploadBtn');
+    const cancelUploadBtn = document.getElementById('cancelUploadBtn');
+    const publishForm = document.getElementById('publishForm');
+    const entrySpaceSelect = document.getElementById('entrySpace');
+    const entryTitleInput = document.getElementById('entryTitle');
+    const entryMetaInput = document.getElementById('entryMeta');
+    const entryDescInput = document.getElementById('entryDesc');
+    const entryFileInput = document.getElementById('entryFile');
+    const entryImageUrlInput = document.getElementById('entryImageUrl');
+    const entryLinkInput = document.getElementById('entryLink');
+    const uploadPreviewWrap = document.getElementById('uploadPreviewWrap');
+    const uploadPreviewImg = document.getElementById('uploadPreviewImg');
+    const fileDropText = document.getElementById('fileDropText');
+    const publishSubmitBtn = document.getElementById('publishSubmitBtn');
+
+    function updateFormPlaceholders(spaceKey) {
+      const cfg = spaceConfig[spaceKey] || spaceConfig.photo;
+      entryTitleInput.placeholder = cfg.titlePlaceholder;
+      entryMetaInput.placeholder = cfg.metaPlaceholder;
+      entryDescInput.placeholder = cfg.descPlaceholder;
+    }
+
+    function openUploadModal() {
+      if (!uploadModal || !uploadCard) return;
+      entrySpaceSelect.value = activeSpace;
+      updateFormPlaceholders(activeSpace);
+      uploadModal.classList.remove('hidden');
+      uploadModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        uploadModal.classList.remove('opacity-0');
+        uploadCard.classList.remove('scale-95');
+      });
+    }
+
+    function closeUploadModal() {
+      if (!uploadModal || !uploadCard) return;
+      uploadModal.classList.add('opacity-0');
+      uploadCard.classList.add('scale-95');
+      setTimeout(() => {
+        uploadModal.classList.add('hidden');
+        uploadModal.classList.remove('flex');
+      }, 280);
+    }
+
+    openUploadBtn?.addEventListener('click', openUploadModal);
+    closeUploadBtn?.addEventListener('click', closeUploadModal);
+    cancelUploadBtn?.addEventListener('click', closeUploadModal);
+    uploadModal?.addEventListener('click', (e) => {
+      if (e.target === uploadModal) closeUploadModal();
+    });
+    entrySpaceSelect?.addEventListener('change', (e) => updateFormPlaceholders(e.target.value));
+
+    // Compress selected image with Firestore 1MB document limit safety guard
+    function compressImageFile(file, maxDim = 1200, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let dim = maxDim;
+            let q = quality;
+            let dataUrl = '';
+            const renderPass = () => {
+              let { width, height } = img;
+              if (width > dim || height > dim) {
+                if (width > height) {
+                  height = Math.round((height * dim) / width);
+                  width = dim;
+                } else {
+                  width = Math.round((width * dim) / height);
+                  height = dim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              return canvas.toDataURL('image/jpeg', q);
+            };
+            dataUrl = renderPass();
+            // Step down cleanly if a very noisy scan exceeds ~880KB base64
+            let attempts = 0;
+            while (dataUrl.length > 880000 && attempts < 4) {
+              q = Math.max(0.45, q - 0.12);
+              dim = Math.max(640, Math.round(dim * 0.8));
+              dataUrl = renderPass();
+              attempts++;
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    entryFileInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        fileDropText.textContent = 'Optimizing image...';
+        compressedImageData = await compressImageFile(file);
+        uploadPreviewImg.src = compressedImageData;
+        uploadPreviewWrap.classList.remove('hidden');
+        fileDropText.textContent = `${file.name} — ready to publish`;
+      } catch (err) {
+        console.error('Image compression error:', err);
+        compressedImageData = '';
+        fileDropText.textContent = 'Could not process image. Try another file or URL.';
+      }
+    });
+
+    publishForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const space = entrySpaceSelect.value;
+      const title = entryTitleInput.value.trim();
+      if (!title) return;
+
+      const finalImage = compressedImageData || safeUrl(entryImageUrlInput.value.trim(), false);
+      const finalLink = safeUrl(entryLinkInput.value.trim(), false);
+      const now = new Date();
+      const dateLabel = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase();
+
+      const newEntry = {
+        space,
+        title,
+        meta: entryMetaInput.value.trim() || spaceConfig[space].label,
+        description: entryDescInput.value.trim(),
+        imageUrl: finalImage,
+        link: finalLink,
+        dateLabel,
+        createdAt: Date.now(),
+      };
+
+      publishSubmitBtn.disabled = true;
+      publishSubmitBtn.textContent = 'PUBLISHING...';
+
+      try {
+        if (isCloudReady && db) {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'entries'), newEntry);
+          showToast('PUBLISHED LIVE TO PUBLIC ARCHIVE');
+        } else {
+          liveEntries.unshift({ id: `LOCAL-${Date.now()}`, ...newEntry });
+          showToast('ADDED IN LOCAL PREVIEW MODE');
+        }
+
+        activeSpace = space;
+        document.querySelectorAll('.space-tab').forEach((t) => {
+          const isActive = t.getAttribute('data-space') === activeSpace;
+          t.className = 'space-tab interactive-el px-3.5 py-2 rounded-xl border transition-all ' + (
+            isActive
+              ? 'border-ice/50 bg-ice/10 text-chrome'
+              : 'border-white/10 bg-white/[0.02] text-zinc-400 hover:text-chrome hover:border-white/25'
+          );
+        });
+        renderArchive();
+
+        publishForm.reset();
+        compressedImageData = '';
+        uploadPreviewWrap.classList.add('hidden');
+        fileDropText.textContent = 'Click to select an image from your device';
+        closeUploadModal();
+      } catch (err) {
+        console.error('Publish failed:', err);
+        showToast('PUBLISH FAILED — CHECK CONNECTION OR FIRESTORE RULES');
+      } finally {
+        publishSubmitBtn.disabled = false;
+        publishSubmitBtn.textContent = 'PUBLISH LIVE';
+      }
+    });
+
+    // Global keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const welcomeEl = document.getElementById('welcomeOverlay');
+      if (welcomeEl && !welcomeEl.classList.contains('is-dismissed')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target.id === 'enterQuietBtn') return;
+          e.preventDefault();
+          dismissWelcome(true);
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (lightboxModal && !lightboxModal.classList.contains('hidden')) closeLightbox();
+        if (uploadModal && !uploadModal.classList.contains('hidden')) closeUploadModal();
+      } else if (
+        activeSpace === 'music' &&
+        (!lightboxModal || lightboxModal.classList.contains('hidden')) &&
+        (!uploadModal || uploadModal.classList.contains('hidden'))
+      ) {
+        if (e.key === 'ArrowLeft') {
+          document.getElementById('cfPrevBtn')?.click();
+        } else if (e.key === 'ArrowRight') {
+          document.getElementById('cfNextBtn')?.click();
+        }
+      }
+    });
+
+    /* ----------------------------------------------------------------------
+       8. Live LCD Clock & Mobile Navigation
+       ---------------------------------------------------------------------- */
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateStr = `${pad(now.getMonth() + 1)}.${pad(now.getDate())}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+      const lcdDate = document.getElementById('lcdDate');
+      const lcdTime = document.getElementById('lcdTime');
+      const mobileClock = document.getElementById('mobileClock');
+      const welcomeClock = document.getElementById('welcomeClock');
+      const footerYear = document.getElementById('footerYear');
+
+      if (lcdDate) lcdDate.textContent = dateStr;
+      if (lcdTime) lcdTime.textContent = timeStr;
+      if (mobileClock) mobileClock.textContent = timeStr;
+      if (welcomeClock) welcomeClock.textContent = timeStr;
+      if (footerYear) footerYear.textContent = `© ${now.getFullYear()}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn?.addEventListener('click', () => {
+      mobileMenu?.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu?.classList.add('hidden'));
+    });
+
+    /* ----------------------------------------------------------------------
+       9. 5-Song Rotating YouTube Playlist (Optical MiniDisc Deck)
+       ---------------------------------------------------------------------- */
+    const playlistTracks = [
+      { id: 'sOS9aOIXPEk', title: 'Something About Us', artist: 'Daft Punk' },
+      { id: 'GgyS2xBpSXg', title: 'VOGUE', artist: 'Don Toliver' },
+      { id: '7pPb5fmumNo', title: 'Midnight Pretenders', artist: 'Tomoko Aran' },
+      { id: 'aygY5OqMuKE', title: 'All My Friends', artist: 'LCD Soundsystem' },
+      { id: 'aef1j0PM3Sg', title: 'Love Was Really Gone', artist: 'Makoto Matsushita' },
+    ];
+
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const audioIcon = document.getElementById('audioIcon');
+    const eqVisual = document.getElementById('eqVisual');
+    const deckDiscBtn = document.getElementById('deckDiscBtn');
+    const prevTrackBtn = document.getElementById('prevTrackBtn');
+    const nextTrackBtn = document.getElementById('nextTrackBtn');
+    const deckTrackCounter = document.getElementById('deckTrackCounter');
+    const deckTrackTitle = document.getElementById('deckTrackTitle');
+    const deckTrackArtist = document.getElementById('deckTrackArtist');
+    const opticalDiscSvg = document.getElementById('opticalDiscSvg');
+    const deckStatusDot = document.getElementById('deckStatusDot');
+    const deckStatusText = document.getElementById('deckStatusText');
+    const waveModeLabel = document.getElementById('waveModeLabel');
+    const deckCurrentTime = document.getElementById('deckCurrentTime');
+    const deckDuration = document.getElementById('deckDuration');
+    const deckProgress = document.getElementById('deckProgress');
+    const deckMonitorToggle = document.getElementById('deckMonitorToggle');
+    const deckMonitorDrawer = document.getElementById('deckMonitorDrawer');
+    const deckYtLink = document.getElementById('deckYtLink');
+    const deckErrorBanner = document.getElementById('deckErrorBanner');
+    const deckErrorText = document.getElementById('deckErrorText');
+    const deckRetryBtn = document.getElementById('deckRetryBtn');
+    const deckErrorYtLink = document.getElementById('deckErrorYtLink');
+
+    let isAudioPlaying = false;
+    let currentTrackIdx = 0;
+    let ytPlayer = null;
+    let isYtReady = false;
+    let pendingAutoStart = false;
+    let lastErrorCode = null;
+    let isMonitorOpen = false;
+    let isScrubbing = false;
+    let progressTimer = null;
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const mins = Math.floor(total / 60);
+      const rem = total % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function stopProgressLoop() {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
+    }
+
+    function updateProgressUI() {
+      if (!ytPlayer || !isYtReady || isScrubbing) return;
+      try {
+        const current = ytPlayer.getCurrentTime?.() || 0;
+        const duration = ytPlayer.getDuration?.() || 0;
+        if (deckCurrentTime) deckCurrentTime.textContent = formatTime(current);
+        if (deckDuration) deckDuration.textContent = formatTime(duration);
+        if (deckProgress && duration > 0) {
+          deckProgress.value = String((current / duration) * 100);
+        }
+      } catch (err) {
+        // Ignore transient reads while buffering
+      }
+    }
+
+    function startProgressLoop() {
+      stopProgressLoop();
+      updateProgressUI();
+      progressTimer = setInterval(updateProgressUI, 500);
+    }
+
+    function hideDeckError() {
+      lastErrorCode = null;
+      deckErrorBanner?.classList.add('hidden');
+    }
+
+    function showDeckError(message) {
+      if (deckErrorText) deckErrorText.textContent = message;
+      deckErrorBanner?.classList.remove('hidden');
+      if (deckStatusDot) {
+        deckStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.75)]';
+      }
+    }
+
+    function updateDeckTrackDisplay() {
+      const track = playlistTracks[currentTrackIdx];
+      const ytUrl = `https://www.youtube.com/watch?v=${track.id}`;
+      if (deckTrackCounter) {
+        deckTrackCounter.textContent = `MD // TRK ${String(currentTrackIdx + 1).padStart(2, '0')}/${String(playlistTracks.length).padStart(2, '0')}`;
+      }
+      if (deckTrackTitle) deckTrackTitle.textContent = track.title;
+      if (deckTrackArtist) deckTrackArtist.textContent = track.artist;
+      if (deckYtLink) deckYtLink.href = ytUrl;
+      if (deckErrorYtLink) deckErrorYtLink.href = ytUrl;
+      if (deckCurrentTime) deckCurrentTime.textContent = '00:00';
+      if (deckDuration) deckDuration.textContent = '00:00';
+      if (deckProgress) deckProgress.value = '0';
+    }
+
+    function syncDeckVisuals(playing, statusOverride = '') {
+      isAudioPlaying = playing;
+      if (audioIcon) audioIcon.textContent = playing ? '❚❚' : '▶';
+      if (eqVisual) eqVisual.classList.toggle('eq-active', playing);
+      if (opticalDiscSvg) {
+        opticalDiscSvg.classList.toggle('disc-spin-active', playing);
+        opticalDiscSvg.classList.toggle('disc-spin-idle', !playing);
+      }
+      if (deckStatusDot && lastErrorCode === null) {
+        deckStatusDot.className = playing
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]'
+          : 'w-1.5 h-1.5 rounded-full bg-ice/60';
+      }
+      if (deckStatusText) {
+        deckStatusText.textContent = statusOverride || (playing ? 'PLAYING · FULL TRACK' : 'STANDBY · CLICK DISC TO PLAY');
+      }
+      if (waveModeLabel) {
+        waveModeLabel.textContent = playing ? 'SIGNAL ACTIVE' : 'IDLE DRIFT';
+      }
+    }
+
+    function loadTrack(index, shouldPlay = true) {
+      currentTrackIdx = (index + playlistTracks.length) % playlistTracks.length;
+      stopProgressLoop();
+      hideDeckError();
+      updateDeckTrackDisplay();
+      const track = playlistTracks[currentTrackIdx];
+
+      if (ytPlayer && isYtReady) {
+        try {
+          if (shouldPlay) {
+            ytPlayer.loadVideoById({ videoId: track.id, startSeconds: 0 });
+            syncDeckVisuals(true, 'LOADING TRACK...');
+            showToast(`LOADING // ${track.title.toUpperCase()}`);
+          } else {
+            ytPlayer.cueVideoById({ videoId: track.id, startSeconds: 0 });
+            syncDeckVisuals(false);
+          }
+        } catch (err) {
+          console.warn('YouTube load error:', err);
+          showDeckError('COULD NOT LOAD TRACK — TRY RETRY OR OPEN ON YOUTUBE');
+        }
+      } else if (shouldPlay) {
+        pendingAutoStart = true;
+        initYouTubePlayer();
+        syncDeckVisuals(true, 'CONNECTING DECK...');
+      }
+    }
+
+    function initYouTubePlayer() {
+      if (ytPlayer || typeof window.YT === 'undefined' || !window.YT.Player) return;
+      try {
+        ytPlayer = new window.YT.Player('ytPlayerMount', {
+          events: {
+            onReady: () => {
+              isYtReady = true;
+              try {
+                ytPlayer.setVolume(65);
+              } catch (err) {
+                // Ignore mobile volume restriction
+              }
+              if (pendingAutoStart) {
+                pendingAutoStart = false;
+                loadTrack(currentTrackIdx, true);
+              }
+            },
+            onStateChange: (event) => {
+              const state = event.data;
+              if (state === window.YT.PlayerState.PLAYING) {
+                hideDeckError();
+                syncDeckVisuals(true, 'PLAYING · FULL TRACK');
+                startProgressLoop();
+              } else if (state === window.YT.PlayerState.BUFFERING) {
+                syncDeckVisuals(true, 'BUFFERING TRACK...');
+              } else if (state === window.YT.PlayerState.PAUSED) {
+                stopProgressLoop();
+                syncDeckVisuals(false, 'PAUSED · CLICK DISC TO RESUME');
+              } else if (state === window.YT.PlayerState.ENDED) {
+                stopProgressLoop();
+                loadTrack(currentTrackIdx + 1, true);
+              }
+            },
+            onError: (event) => {
+              const code = event?.data ?? 'UNKNOWN';
+              lastErrorCode = code;
+              stopProgressLoop();
+              console.warn('YouTube player error:', code, playlistTracks[currentTrackIdx]);
+
+              let msg = `PLAYBACK ERROR (ERR ${code}) — OPEN ON YOUTUBE`;
+              if (code === 101 || code === 150) {
+                msg = `EMBED BLOCKED BY LABEL (ERR ${code}) · SWAP TO AN EMBEDDABLE UPLOAD`;
+              } else if (code === 153) {
+                msg = `PREVIEW/FILE BLOCKED EMBED (ERR 153) · TEST ON LIVE SITE OR LOCALHOST`;
+              } else if (code === 100) {
+                msg = `VIDEO REMOVED OR PRIVATE (ERR 100)`;
+              }
+
+              syncDeckVisuals(false, `STOPPED · ERR ${code}`);
+              showDeckError(msg);
+              showToast(`STOPPED ON TRK ${String(currentTrackIdx + 1).padStart(2, '0')} (ERR ${code})`);
+            },
+          },
+        });
+      } catch (err) {
+        console.warn('YouTube API init error:', err);
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      initYouTubePlayer();
+    };
+    if (typeof window.YT !== 'undefined' && window.YT.Player) {
+      initYouTubePlayer();
+    }
+
+    function togglePlaylistAudio() {
+      if (!ytPlayer) {
+        pendingAutoStart = true;
+        initYouTubePlayer();
+        if (typeof window.YT === 'undefined') {
+          showDeckError('YOUTUBE API BLOCKED — CHECK ADBLOCK OR OPEN ON YOUTUBE');
+          syncDeckVisuals(false, 'ENGINE UNAVAILABLE');
+          return;
+        }
+        syncDeckVisuals(true, 'CONNECTING DECK...');
+        return;
+      }
+
+      if (!isYtReady) {
+        pendingAutoStart = true;
+        syncDeckVisuals(true, 'CONNECTING DECK...');
+        return;
+      }
+
+      if (lastErrorCode !== null) {
+        loadTrack(currentTrackIdx, true);
+        return;
+      }
+
+      if (!isAudioPlaying) {
+        try {
+          ytPlayer.playVideo();
+          const track = playlistTracks[currentTrackIdx];
+          syncDeckVisuals(true, 'PLAYING · FULL TRACK');
+          showToast(`PLAYING // ${track.title.toUpperCase()}`);
+        } catch (err) {
+          showDeckError('COULD NOT START PLAYBACK — TRY MONITOR OR YOUTUBE');
+        }
+      } else {
+        try {
+          ytPlayer.pauseVideo();
+        } catch (err) {
+          // Ignore pause errors if unready
+        }
+        stopProgressLoop();
+        syncDeckVisuals(false, 'PAUSED · CLICK DISC TO RESUME');
+        showToast('PLAYLIST // PAUSED');
+      }
+    }
+
+    deckMonitorToggle?.addEventListener('click', () => {
+      isMonitorOpen = !isMonitorOpen;
+      deckMonitorToggle.textContent = isMonitorOpen ? 'HIDE VIDEO' : 'MONITOR';
+      if (deckMonitorDrawer) {
+        deckMonitorDrawer.className = isMonitorOpen
+          ? 'overflow-hidden transition-all duration-500 ease-out max-h-[360px] opacity-100 mt-4 pt-4 border-t border-white/10'
+          : 'overflow-hidden transition-all duration-500 ease-out max-h-0 opacity-0 pointer-events-none';
+      }
+    });
+
+    deckProgress?.addEventListener('input', () => {
+      isScrubbing = true;
+      try {
+        const duration = ytPlayer?.getDuration?.() || 0;
+        if (duration > 0 && deckCurrentTime) {
+          deckCurrentTime.textContent = formatTime((Number(deckProgress.value) / 100) * duration);
+        }
+      } catch (err) {
+        // Ignore transient seek read errors
+      }
+    });
+    deckProgress?.addEventListener('change', () => {
+      try {
+        const duration = ytPlayer?.getDuration?.() || 0;
+        if (ytPlayer && isYtReady && duration > 0) {
+          ytPlayer.seekTo((Number(deckProgress.value) / 100) * duration, true);
+        }
+      } catch (err) {
+        // Ignore seek failures while unready
+      } finally {
+        isScrubbing = false;
+      }
+    });
+
+    updateDeckTrackDisplay();
+    audioToggleBtn?.addEventListener('click', togglePlaylistAudio);
+    deckDiscBtn?.addEventListener('click', togglePlaylistAudio);
+    prevTrackBtn?.addEventListener('click', () => loadTrack(currentTrackIdx - 1, true));
+    nextTrackBtn?.addEventListener('click', () => loadTrack(currentTrackIdx + 1, true));
+    deckRetryBtn?.addEventListener('click', () => loadTrack(currentTrackIdx, true));
+
+    /* ----------------------------------------------------------------------
+       9B. Opening Welcome Gate (Dismiss on Click & Trigger Autoplay)
+       ---------------------------------------------------------------------- */
+    const welcomeOverlay = document.getElementById('welcomeOverlay');
+    const enterWithAudioBtn = document.getElementById('enterWithAudioBtn');
+    const enterQuietBtn = document.getElementById('enterQuietBtn');
+
+    function startPlaylistFromWelcome() {
+      // Trigger playback synchronously inside the user's click gesture when ready
+      if (ytPlayer && isYtReady && lastErrorCode === null) {
+        try {
+          ytPlayer.unMute?.();
+          ytPlayer.setVolume?.(65);
+          ytPlayer.playVideo();
+          const track = playlistTracks[currentTrackIdx];
+          syncDeckVisuals(true, 'PLAYING · FULL TRACK');
+          showToast(`PLAYING // ${track.title.toUpperCase()}`);
+          return;
+        } catch (err) {
+          console.warn('Welcome autoplay error:', err);
+        }
+      }
+
+      // If the YouTube API script is still loading, queue auto-start for onReady
+      if (typeof window.YT === 'undefined') {
+        pendingAutoStart = true;
+        syncDeckVisuals(true, 'CONNECTING DECK...');
+        setTimeout(() => {
+          if (pendingAutoStart && !isYtReady && typeof window.YT === 'undefined') {
+            pendingAutoStart = false;
+            showDeckError('YOUTUBE API BLOCKED — CHECK ADBLOCK OR OPEN ON YOUTUBE');
+            syncDeckVisuals(false, 'ENGINE UNAVAILABLE');
+          }
+        }, 4000);
+        return;
+      }
+
+      togglePlaylistAudio();
+    }
+
+    function dismissWelcome(shouldPlayAudio = true) {
+      if (!welcomeOverlay || welcomeOverlay.classList.contains('is-dismissed')) return;
+
+      welcomeOverlay.classList.add('is-dismissed');
+      welcomeOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('welcome-locked');
+
+      revealVisibleOnBoot();
+
+      if (shouldPlayAudio) {
+        startPlaylistFromWelcome();
+      }
+
+      setTimeout(() => {
+        welcomeOverlay.classList.add('hidden');
+      }, 780);
+    }
+
+    enterWithAudioBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissWelcome(true);
+    });
+
+    enterQuietBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissWelcome(false);
+    });
+
+    // Clicking anywhere on the opening welcome screen enters & plays audio
+    welcomeOverlay?.addEventListener('click', () => {
+      dismissWelcome(true);
+    });
+
+    /* ----------------------------------------------------------------------
+       10. Fail-Safe Custom Cursor (Desktop Fine-Pointer Only)
+       ---------------------------------------------------------------------- */
+    const cursorRing = document.getElementById('cursorRing');
+    const cursorDot = document.getElementById('cursorDot');
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && cursorRing && cursorDot) {
+      let mouseX = -100;
+      let mouseY = -100;
+      let ringX = -100;
+      let ringY = -100;
+      let cursorVisible = false;
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (!cursorVisible) {
+          ringX = mouseX;
+          ringY = mouseY;
+          document.body.classList.add('has-custom-cursor');
+          cursorRing.style.opacity = '1';
+          cursorDot.style.opacity = '1';
+          cursorVisible = true;
+        }
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
+      });
+
+      document.addEventListener('mouseleave', () => {
+        document.body.classList.remove('has-custom-cursor');
+        cursorRing.style.opacity = '0';
+        cursorDot.style.opacity = '0';
+        cursorVisible = false;
+      });
+
+      window.addEventListener('blur', () => {
+        document.body.classList.remove('has-custom-cursor');
+        cursorRing.style.opacity = '0';
+        cursorDot.style.opacity = '0';
+        cursorVisible = false;
+      });
+
+      document.addEventListener('mousedown', () => {
+        cursorRing.classList.add('is-pressed');
+      });
+
+      document.addEventListener('mouseup', () => {
+        cursorRing.classList.remove('is-pressed');
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('a, button, .interactive-el, input, select, textarea, label')) {
+          cursorRing.classList.add('is-hovering');
+        } else {
+          cursorRing.classList.remove('is-hovering');
+        }
+      });
+
+      function animateCursor() {
+        ringX += (mouseX - ringX) * 0.18;
+        ringY += (mouseY - ringY) * 0.18;
+        cursorRing.style.left = `${ringX}px`;
+        cursorRing.style.top = `${ringY}px`;
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+    }
+
+    /* ----------------------------------------------------------------------
+       11. Scroll Reveal Observer (low threshold so tall sections always show)
+       ---------------------------------------------------------------------- */
+    const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.02 }
+      );
+      revealEls.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('visible'));
+    }
+
+    function revealVisibleOnBoot() {
+      const vh = window.innerHeight || 800;
+      revealEls.forEach((el) => {
+        if (el.getBoundingClientRect().top < vh * 1.15) {
+          el.classList.add('visible');
+        }
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       12. Atmospheric Horizon Canvas (Quiet Retrofuturist Light Drift)
+       ---------------------------------------------------------------------- */
+    const canvas = document.getElementById('atmosphereCanvas');
+    const ctx = canvas?.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(36, Math.floor((canvas.width * canvas.height) / 42000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.4,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: (Math.random() - 0.5) * 0.14,
+        alpha: Math.random() * 0.35 + 0.08,
+      }));
+    }
+
+    function animateAtmosphere() {
+      if (canvas && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const horizonY = canvas.height * 0.62;
+        const grad = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 120);
+        grad.addColorStop(0, 'rgba(157, 167, 177, 0)');
+        grad.addColorStop(0.5, 'rgba(157, 167, 177, 0.06)');
+        grad.addColorStop(1, 'rgba(157, 167, 177, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, horizonY - 120, canvas.width, 240);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(242, 245, 247, ${p.alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animateAtmosphere);
+    }
+
+    /* ----------------------------------------------------------------------
+       13. Minimalist Oscilloscope Waveform (Optical Deck Console)
+       ---------------------------------------------------------------------- */
+    const waveCanvas = document.getElementById('waveCanvas');
+    const waveCtx = waveCanvas?.getContext('2d');
+    let wavePhase = 0;
+
+    function resizeWaveCanvas() {
+      if (!waveCanvas) return;
+      const rect = waveCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      waveCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      waveCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+
+    function animateWave() {
+      if (waveCanvas && waveCtx) {
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        const mid = h / 2;
+        waveCtx.clearRect(0, 0, w, h);
+
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, mid);
+        waveCtx.lineTo(w, mid);
+        waveCtx.strokeStyle = 'rgba(157, 167, 177, 0.16)';
+        waveCtx.lineWidth = 1;
+        waveCtx.stroke();
+
+        const amp = isAudioPlaying ? h * 0.3 : h * 0.13;
+        const speed = isAudioPlaying ? 0.045 : 0.016;
+        wavePhase += speed;
+
+        waveCtx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const t = (x / w) * Math.PI * 4;
+          const envelope = Math.sin((x / w) * Math.PI);
+          const y = mid + Math.sin(t * 1.4 - wavePhase * 0.85) * (amp * 0.55) * envelope;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.strokeStyle = 'rgba(157, 167, 177, 0.35)';
+        waveCtx.lineWidth = 1.2;
+        waveCtx.stroke();
+
+        waveCtx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const t = (x / w) * Math.PI * 3.5;
+          const envelope = Math.sin((x / w) * Math.PI);
+          const y = mid + (Math.sin(t + wavePhase) * 0.72 + Math.sin(t * 2.2 - wavePhase * 1.3) * 0.28) * amp * envelope;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.strokeStyle = isAudioPlaying ? 'rgba(242, 245, 247, 0.85)' : 'rgba(197, 201, 204, 0.58)';
+        waveCtx.lineWidth = 1.5;
+        waveCtx.stroke();
+      }
+      requestAnimationFrame(animateWave);
+    }
+
+    /* ----------------------------------------------------------------------
+       14. Borderless Editorial Magazine Scans (Live Sync + Drag & Drop)
+       ---------------------------------------------------------------------- */
+    const editorialFileInput = document.getElementById('editorialFileInput');
+    const editorialConfig = {
+      hero: {
+        slotEl: document.getElementById('heroScanSlot'),
+        imgEl: document.getElementById('heroScanImg'),
+        defaultSrc: 'images/glasstron.jpg',
+        btnEmpty: 'SET BACKDROP',
+        btnFilled: 'REPLACE BACKDROP',
+        title: 'SONY PLM-A35 // Glasstron Lite',
+        meta: 'HERO BACKDROP · 1998',
+        description: 'Borderless editorial hero scan blended seamlessly into the obsidian graphite canvas.',
+      },
+      editorialLeft: {
+        slotEl: document.getElementById('editorialLeftSlot'),
+        imgEl: document.getElementById('editorialLeftImg'),
+        defaultSrc: 'images/glasstron.jpg',
+        btnEmpty: 'SET SCAN',
+        btnFilled: 'REPLACE',
+        title: 'SONY PLM-A35 // Glasstron Lite',
+        meta: 'PERSONAL MONITOR · 1998',
+        description: 'Late-90s Japanese magazine scan — cool blue reflections, soft optical caustics, and quiet retrofuturist mood.',
+      },
+      editorialRight: {
+        slotEl: document.getElementById('editorialRightSlot'),
+        imgEl: document.getElementById('editorialRightImg'),
+        defaultSrc: 'images/dr11.jpg',
+        btnEmpty: 'SET SCAN',
+        btnFilled: 'REPLACE',
+        title: 'SONY DR-11 // Stereo Headphone',
+        meta: 'HIGH FIDELITY · PRINT AD',
+        description: 'Retro-futurist editorial print ad scan toned softly to harmonize with chrome silver and graphite.',
+      },
+      sideLeft: {
+        slotEl: document.getElementById('sideLeftSlot'),
+        imgEl: document.getElementById('sideLeftImg'),
+        defaultSrc: 'images/side-left.jpg',
+        btnEmpty: 'SET L',
+        btnFilled: 'SWAP L',
+        title: 'Archive Left Edge Bleed',
+        meta: 'MARGIN SCAN // MD-99',
+        description: 'Atmospheric vertical bleed dissolving inward along the Archive left gutter.',
+      },
+      sideRight: {
+        slotEl: document.getElementById('sideRightSlot'),
+        imgEl: document.getElementById('sideRightImg'),
+        defaultSrc: 'images/side-right.jpg',
+        btnEmpty: 'SET R',
+        btnFilled: 'SWAP R',
+        title: 'Archive Right Edge Bleed',
+        meta: 'MARGIN SCAN // VAIO-01',
+        description: 'Atmospheric vertical bleed dissolving inward along the Archive right gutter.',
+      },
+      sideSocials: {
+        slotEl: document.getElementById('sideSocialsSlot'),
+        imgEl: document.getElementById('sideSocialsImg'),
+        defaultSrc: 'images/side-socials.jpg',
+        btnEmpty: 'SET SIDE',
+        btnFilled: 'SWAP SIDE',
+        title: 'Channels Left Edge Bleed',
+        meta: 'MARGIN SCAN // CH-07',
+        description: 'Quiet editorial edge bleed flanking your Online Presence directory.',
+      },
+      footerBleed: {
+        slotEl: document.getElementById('footerBleedSlot'),
+        imgEl: document.getElementById('footerBleedImg'),
+        defaultSrc: 'images/footer-banner.jpg',
+        btnEmpty: 'SET OUTRO',
+        btnFilled: 'SWAP OUTRO',
+        title: 'Closing Gatefold Horizon',
+        meta: 'OUTRO // WIDE BLEED',
+        description: 'Panoramic back-cover texture fading across the closing footer.',
+      },
+    };
+
+    const editorialState = Object.fromEntries(
+      Object.keys(editorialConfig).map((k) => [k, { src: '', isCloud: false }])
+    );
+
+    let activeUploadSlotKey = null;
+
+    function syncEditorialSlotUI(key) {
+      const cfg = editorialConfig[key];
+      const st = editorialState[key];
+      if (!cfg || !cfg.slotEl || !cfg.imgEl) return;
+
+      document.querySelectorAll(`[data-upload-slot="${key}"]`).forEach((btn) => {
+        btn.textContent = st.src ? cfg.btnFilled : cfg.btnEmpty;
+      });
+      document.querySelectorAll(`[data-clear-slot="${key}"]`).forEach((btn) => {
+        btn.classList.toggle('hidden', !st.isCloud);
+      });
+
+      const mgrImg = document.querySelector(`[data-mgr-img="${key}"]`);
+      const mgrStatus = document.querySelector(`[data-mgr-status="${key}"]`);
+      if (mgrImg) {
+        if (st.src && !cfg.slotEl.classList.contains('is-empty')) {
+          if (mgrImg.getAttribute('src') !== st.src) mgrImg.setAttribute('src', st.src);
+          mgrImg.classList.remove('opacity-0');
+        } else {
+          mgrImg.classList.add('opacity-0');
+        }
+      }
+      if (mgrStatus) {
+        mgrStatus.textContent = st.isCloud ? 'LIVE' : (st.src && !cfg.slotEl.classList.contains('is-empty') ? 'LOCAL' : 'DROP');
+      }
+    }
+
+    function applyEditorialImage(key, src, isCloud = false) {
+      const cfg = editorialConfig[key];
+      if (!cfg || !cfg.imgEl || !cfg.slotEl) return;
+
+      const cleanSrc = safeUrl(src, true);
+      editorialState[key] = { src: cleanSrc, isCloud };
+
+      if (!cleanSrc) {
+        cfg.imgEl.classList.add('opacity-0');
+        cfg.slotEl.classList.add('is-empty');
+        syncEditorialSlotUI(key);
+        return;
+      }
+
+      if (cfg.imgEl.getAttribute('src') !== cleanSrc) {
+        cfg.imgEl.setAttribute('src', cleanSrc);
+      }
+      if (cfg.imgEl.complete && cfg.imgEl.naturalWidth > 0) {
+        cfg.imgEl.classList.remove('opacity-0');
+        cfg.slotEl.classList.remove('is-empty');
+      }
+      syncEditorialSlotUI(key);
+    }
+
+    Object.keys(editorialConfig).forEach((key) => {
+      const cfg = editorialConfig[key];
+      if (!cfg.imgEl || !cfg.slotEl) return;
+
+      cfg.imgEl.addEventListener('load', () => {
+        if (cfg.imgEl.naturalWidth > 0) {
+          cfg.imgEl.classList.remove('opacity-0');
+          cfg.slotEl.classList.remove('is-empty');
+          if (!editorialState[key].src) {
+            editorialState[key].src = cfg.imgEl.getAttribute('src') || cfg.defaultSrc;
+          }
+          syncEditorialSlotUI(key);
+        }
+      });
+
+      cfg.imgEl.addEventListener('error', () => {
+        cfg.imgEl.classList.add('opacity-0');
+        cfg.slotEl.classList.add('is-empty');
+        editorialState[key] = { src: '', isCloud: false };
+        syncEditorialSlotUI(key);
+      });
+
+      if (cfg.imgEl.complete) {
+        if (cfg.imgEl.naturalWidth > 0) {
+          cfg.imgEl.classList.remove('opacity-0');
+          cfg.slotEl.classList.remove('is-empty');
+          editorialState[key].src = cfg.imgEl.getAttribute('src') || cfg.defaultSrc;
+        }
+        syncEditorialSlotUI(key);
+      }
+    });
+
+    function listenEditorialScans() {
+      if (!db) return;
+      try {
+        const editorialCol = collection(db, 'artifacts', appId, 'public', 'data', 'editorial');
+        onSnapshot(
+          editorialCol,
+          (snapshot) => {
+            const found = {};
+            snapshot.forEach((docSnap) => {
+              found[docSnap.id] = docSnap.data();
+            });
+            Object.keys(editorialConfig).forEach((key) => {
+              if (found[key]?.imageUrl) {
+                applyEditorialImage(key, found[key].imageUrl, true);
+              } else {
+                applyEditorialImage(key, editorialConfig[key].defaultSrc, false);
+              }
+            });
+          },
+          (err) => {
+            console.warn('Editorial scan sync notice:', err);
+          }
+        );
+      } catch (err) {
+        console.warn('Editorial listener error:', err);
+      }
+    }
+
+    async function saveEditorialFile(slotKey, file) {
+      if (!file || !editorialConfig[slotKey]) return;
+      try {
+        showToast('OPTIMIZING SCAN...');
+        const dataUrl = await compressImageFile(file, 1400, 0.82);
+        applyEditorialImage(slotKey, dataUrl, true);
+
+        if (isCloudReady && db) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'editorial', slotKey), {
+            imageUrl: dataUrl,
+            updatedAt: Date.now(),
+          });
+          showToast('SCAN SAVED LIVE TO WEBSITE');
+        } else {
+          showToast('SCAN APPLIED (LOCAL PREVIEW)');
+        }
+      } catch (err) {
+        console.error('Editorial upload error:', err);
+        showToast('COULD NOT SAVE SCAN — CHECK CONNECTION');
+      }
+    }
+
+    async function clearEditorialScan(slotKey) {
+      if (!editorialConfig[slotKey]) return;
+      try {
+        if (isCloudReady && db) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'editorial', slotKey));
+          showToast('CUSTOM SCAN REMOVED');
+        } else {
+          applyEditorialImage(slotKey, editorialConfig[slotKey].defaultSrc, false);
+          showToast('SCAN RESET (LOCAL PREVIEW)');
+        }
+      } catch (err) {
+        console.error('Editorial reset error:', err);
+        showToast('COULD NOT RESET SCAN');
+      }
+    }
+
+    // Wire upload & reset triggers
+    document.querySelectorAll('.editorial-upload-trigger').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeUploadSlotKey = btn.getAttribute('data-upload-slot');
+        if (editorialFileInput) {
+          editorialFileInput.value = '';
+          editorialFileInput.click();
+        }
+      });
+    });
+
+    document.querySelectorAll('.editorial-clear-trigger').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearEditorialScan(btn.getAttribute('data-clear-slot'));
+      });
+    });
+
+    // Shared hidden file input change listener (fixes previous stray syntax error)
+    editorialFileInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const key = activeUploadSlotKey;
+      activeUploadSlotKey = null;
+      if (file && key && file.type.startsWith('image/')) {
+        await saveEditorialFile(key, file);
+      }
+    });
+
+    // Collapsible All-Scans Manager drawer + click/drag wiring on all 7 tiles
+    const scanMgrToggleBtn = document.getElementById('scanMgrToggleBtn');
+    const scanMgrDrawer = document.getElementById('scanMgrDrawer');
+    scanMgrToggleBtn?.addEventListener('click', () => {
+      const open = scanMgrDrawer?.classList.toggle('is-open');
+      scanMgrToggleBtn.textContent = open ? 'HIDE SCANS (07) ↑' : 'MANAGE ALL SCANS (07) ↓';
+    });
+
+    document.querySelectorAll('[data-mgr-slot]').forEach((tile) => {
+      const slotKey = tile.getAttribute('data-mgr-slot');
+      tile.addEventListener('click', (e) => {
+        if (e.target.closest('.editorial-clear-trigger')) return;
+        activeUploadSlotKey = slotKey;
+        if (editorialFileInput) {
+          editorialFileInput.value = '';
+          editorialFileInput.click();
+        }
+      });
+      tile.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        tile.classList.add('is-dragover');
+      });
+      tile.addEventListener('dragleave', () => {
+        tile.classList.remove('is-dragover');
+      });
+      tile.addEventListener('drop', (e) => {
+        e.preventDefault();
+        tile.classList.remove('is-dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          saveEditorialFile(slotKey, file);
+        }
+      });
+    });
+
+    // Subtle scroll parallax drift for borderless side-margin bleeds
+    const parallaxImgs = Array.from(document.querySelectorAll('.side-bleed-parallax'));
+    if (parallaxImgs.length && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let parallaxTick = false;
+      const updateSideParallax = () => {
+        const vh = window.innerHeight || 1;
+        parallaxImgs.forEach((img) => {
+          const parent = img.parentElement;
+          if (!parent) return;
+          const rect = parent.getBoundingClientRect();
+          const progress = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+          const strength = Number(img.getAttribute('data-parallax') || 20);
+          const shift = Math.max(-strength, Math.min(strength, progress * strength));
+          img.style.transform = `scale(1.08) translate3d(0, ${shift.toFixed(1)}px, 0)`;
+        });
+        parallaxTick = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!parallaxTick) {
+          parallaxTick = true;
+          requestAnimationFrame(updateSideParallax);
+        }
+      }, { passive: true });
+      updateSideParallax();
+    }
+
+    // Click to inspect populated editorial scan in Lightbox (or pick when empty)
+    ['editorialLeft', 'editorialRight'].forEach((key) => {
+      const slotEl = editorialConfig[key]?.slotEl;
+      const scanFrame = slotEl?.querySelector('.editorial-scan');
+      if (!slotEl || !scanFrame) return;
+
+      scanFrame.addEventListener('click', () => {
+        const currentSrc = editorialState[key].src;
+        if (currentSrc && !slotEl.classList.contains('is-empty')) {
+          openLightbox({
+            space: 'inspiration',
+            spaceLabel: 'EDITORIAL SCAN',
+            title: editorialConfig[key].title,
+            meta: editorialConfig[key].meta,
+            description: editorialConfig[key].description,
+            dateLabel: 'ARCHIVE REFERENCE',
+            imageUrl: currentSrc,
+          });
+        } else {
+          activeUploadSlotKey = key;
+          if (editorialFileInput) {
+            editorialFileInput.value = '';
+            editorialFileInput.click();
+          }
+        }
+      });
+
+      slotEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        slotEl.classList.add('is-dragover');
+      });
+      slotEl.addEventListener('dragleave', () => {
+        slotEl.classList.remove('is-dragover');
+      });
+      slotEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slotEl.classList.remove('is-dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          saveEditorialFile(key, file);
+        }
+      });
+    });
+
+    // Drag-and-drop onto Hero section for the backdrop scan
+    const homeSection = document.getElementById('home');
+    if (homeSection) {
+      homeSection.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      homeSection.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          saveEditorialFile('hero', file);
+        }
+      });
+    }
+
+    // Subtle mouse parallax drift on the borderless hero backdrop
+    const heroScanImg = document.getElementById('heroScanImg');
+    if (homeSection && heroScanImg && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      homeSection.addEventListener('mousemove', (e) => {
+        const rect = homeSection.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        heroScanImg.style.transform = `scale(1.04) translate3d(${(-px * 14).toFixed(1)}px, ${(-py * 10).toFixed(1)}px, 0)`;
+      });
+      homeSection.addEventListener('mouseleave', () => {
+        heroScanImg.style.transform = 'scale(1.02) translate3d(0, 0, 0)';
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       15. Safe Boot Sequence
+       ---------------------------------------------------------------------- */
+    let hasBooted = false;
+    function bootApp() {
+      if (hasBooted) return;
+      hasBooted = true;
+      resizeCanvas();
+      resizeWaveCanvas();
+      animateAtmosphere();
+      animateWave();
+      revealVisibleOnBoot();
+      renderArchive();
+      initCloudSync();
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      resizeWaveCanvas();
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
