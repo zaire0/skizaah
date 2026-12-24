@@ -652,9 +652,21 @@
       opacity: 0;
       transition: opacity 0.3s ease;
     }
+    .side-edge-control.is-empty-hint {
+      opacity: 0.82;
+    }
     .side-edge-control:hover,
     .side-edge-control:focus-within,
-    section:hover .side-edge-control.is-empty-hint {
+    section:hover .side-edge-control {
+      opacity: 1;
+    }
+
+    .side-empty-hint {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .scan-slot.is-empty .side-empty-hint {
       opacity: 1;
     }
 
@@ -1485,7 +1497,7 @@
                 <span data-mgr-status="sideSocials" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
               </div>
               <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
-                <span>CH-L</span>
+                <span class="truncate">SOCIALS L</span>
                 <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
               </div>
             </div>
@@ -1498,7 +1510,7 @@
                 <span data-mgr-status="sideSocialsRight" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
               </div>
               <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
-                <span>CH-R</span>
+                <span class="truncate">SOCIALS R</span>
                 <button type="button" data-clear-slot="sideSocialsRight" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
               </div>
             </div>
@@ -1542,7 +1554,7 @@
           音響記憶 // MD-99
         </span>
       </div>
-      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 top-12" style="left: calc(50% - 50vw + 14px);">
+      <div data-edge-control="sideLeft" class="side-edge-control is-empty-hint hidden lg:flex items-center gap-1.5 top-12" style="left: calc(50% - 50vw + 18px);">
         <button type="button" data-upload-slot="sideLeft" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET L</button>
         <button type="button" data-clear-slot="sideLeft" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
       </div>
@@ -1561,7 +1573,7 @@
           視覚記録 // VAIO-01
         </span>
       </div>
-      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-12" style="right: calc(50% - 50vw + 14px);">
+      <div data-edge-control="sideRight" class="side-edge-control is-empty-hint hidden lg:flex items-center gap-1.5 bottom-12" style="right: calc(50% - 50vw + 24px);">
         <button type="button" data-upload-slot="sideRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET R</button>
         <button type="button" data-clear-slot="sideRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
       </div>
@@ -1641,7 +1653,7 @@
           通信網 // CH-07
         </span>
       </div>
-      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-20" style="left: calc(50% - 50vw + 14px);">
+      <div data-edge-control="sideSocials" class="side-edge-control is-empty-hint hidden lg:flex items-center gap-1.5 bottom-12" style="left: calc(50% - 50vw + 18px);">
         <button type="button" data-upload-slot="sideSocials" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET SIDE</button>
         <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
       </div>
@@ -1656,13 +1668,19 @@
           data-parallax="-24"
           class="side-scan-img side-tone-cool side-bleed-parallax absolute inset-0 opacity-0 scale-[1.08]"
         />
+        <!-- Visible empty placeholder only while no right-side image is set -->
+        <div class="side-empty-hint hidden lg:flex flex-col items-end justify-center absolute inset-y-0 right-12 text-right gap-1.5">
+          <span class="font-mono text-[9px] tracking-[0.22em] text-chrome/70">CH-R // RIGHT SCAN</span>
+          <span class="font-mono text-[8px] tracking-[0.16em] text-zinc-400/80">DROP IMAGE OR CLICK SET CH-R</span>
+        </div>
         <span class="hidden xl:block absolute right-3 bottom-12 writing-vertical font-mono text-[8px] tracking-[0.26em] text-chrome/45 pointer-events-none">
           信号網 // CH-R
         </span>
       </div>
-      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-20" style="right: calc(50% - 50vw + 14px);">
-        <button type="button" data-upload-slot="sideSocialsRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET R</button>
-        <button type="button" data-clear-slot="sideSocialsRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
+      <!-- Always reachable on small/Preview viewports too; hides cleanly on hover once filled -->
+      <div data-edge-control="sideSocialsRight" class="side-edge-control is-empty-hint flex items-center gap-1.5 bottom-6 right-0 lg:bottom-12 lg:right-[calc(50%-50vw+24px)] z-30">
+        <button type="button" data-upload-slot="sideSocialsRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/75 border border-silver/25 hover:border-chrome/60 hover:bg-white/15 text-chrome font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET CH-R</button>
+        <button type="button" data-clear-slot="sideSocialsRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/75 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -3560,8 +3578,8 @@
         slotEl: document.getElementById('sideSocialsRightSlot'),
         imgEl: document.getElementById('sideSocialsRightImg'),
         defaultSrc: 'images/side-socials-right.jpg',
-        btnEmpty: 'SET R',
-        btnFilled: 'SWAP R',
+        btnEmpty: 'SET CH-R',
+        btnFilled: 'SWAP CH-R',
         title: 'Channels Right Edge Bleed',
         meta: 'MARGIN SCAN // CH-R',
         description: 'Quiet editorial edge bleed balancing the right side of your Online Presence directory.',
@@ -3589,17 +3607,23 @@
       const st = editorialState[key];
       if (!cfg || !st || !cfg.slotEl) return;
 
+      const isPopulated = Boolean(st.src && !cfg.slotEl.classList.contains('is-empty'));
+
       document.querySelectorAll(`[data-upload-slot="${key}"]`).forEach((btn) => {
         btn.textContent = st.isCloud ? cfg.btnFilled : cfg.btnEmpty;
       });
       document.querySelectorAll(`[data-clear-slot="${key}"]`).forEach((btn) => {
         btn.classList.toggle('hidden', !st.isCloud);
       });
+      // Keep edge controls subtly visible while empty, tuck away until hover once populated
+      document.querySelectorAll(`[data-edge-control="${key}"]`).forEach((ctrl) => {
+        ctrl.classList.toggle('is-empty-hint', !isPopulated);
+      });
 
       const mgrImg = document.querySelector(`[data-mgr-img="${key}"]`);
       const mgrStatus = document.querySelector(`[data-mgr-status="${key}"]`);
       if (mgrImg) {
-        if (st.src && !cfg.slotEl.classList.contains('is-empty')) {
+        if (isPopulated) {
           if (mgrImg.getAttribute('src') !== st.src) mgrImg.setAttribute('src', st.src);
           mgrImg.classList.remove('opacity-0');
         } else {
@@ -3607,7 +3631,7 @@
         }
       }
       if (mgrStatus) {
-        mgrStatus.textContent = st.isCloud ? 'LIVE' : (st.src && !cfg.slotEl.classList.contains('is-empty') ? 'LOCAL' : 'DROP');
+        mgrStatus.textContent = st.isCloud ? 'LIVE' : (isPopulated ? 'LOCAL' : 'DROP');
       }
     }
 
@@ -3879,6 +3903,22 @@
         if (file && file.type.startsWith('image/')) {
           saveEditorialFile('hero', file);
         }
+      });
+    }
+
+    // Drag-and-drop onto left/right halves of Online Presence (#links)
+    const linksSection = document.getElementById('links');
+    if (linksSection) {
+      linksSection.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      linksSection.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        const rect = linksSection.getBoundingClientRect();
+        const targetSlot = e.clientX >= rect.left + rect.width / 2 ? 'sideSocialsRight' : 'sideSocials';
+        saveEditorialFile(targetSlot, file);
       });
     }
 
