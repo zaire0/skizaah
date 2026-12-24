@@ -721,27 +721,104 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background:
-        radial-gradient(ellipse 68% 48% at 50% 42%, rgba(120, 134, 150, 0.14) 0%, rgba(10, 13, 18, 0.96) 58%, #040507 100%),
-        #0A0D12;
+      background-color: #06090F;
       opacity: 1;
-      transform: scale(1);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.75s ease;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+                  visibility 0.85s ease 0.18s;
     }
 
     .welcome-overlay.is-dismissed {
       opacity: 0;
-      transform: scale(1.03);
       pointer-events: none;
       visibility: hidden;
     }
 
-    .welcome-glow {
+    /* Full-bleed background wrapper mirroring the main hero backdrop */
+    .welcome-bg-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .welcome-bg-fallback {
       background:
-        radial-gradient(ellipse 42% 30% at 50% 46%, rgba(214, 224, 233, 0.16) 0%, rgba(58, 67, 78, 0.12) 45%, transparent 74%);
+        radial-gradient(ellipse 64% 48% at 72% 30%, rgba(36, 108, 224, 0.42) 0%, rgba(16, 52, 118, 0.24) 44%, transparent 74%),
+        radial-gradient(ellipse 46% 36% at 18% 82%, rgba(92, 168, 245, 0.28) 0%, transparent 66%),
+        radial-gradient(ellipse 38% 34% at 64% 76%, rgba(160, 214, 255, 0.16) 0%, transparent 68%),
+        linear-gradient(155deg, #070b14 0%, #0b1629 52%, #05070c 100%);
+    }
+
+    .welcome-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 56% 42%;
+      filter: contrast(1.08) saturate(0.9) brightness(0.74);
+      transform: scale(1.03) translate3d(0, 0, 0);
+      transition: opacity 0.85s ease,
+                  transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.9s ease;
+      will-change: transform, opacity, filter;
+    }
+
+    /* On enter, glide the photo softly rightward to hand off into the hero backdrop */
+    .welcome-overlay.is-dismissed .welcome-bg-img {
+      transform: scale(1.08) translate3d(5vw, 0, 0);
+      opacity: 0.45;
+      filter: contrast(1.12) saturate(0.78) brightness(0.58);
+    }
+
+    /* Moody center cushion & top/bottom edge darkening for crisp text contrast */
+    .welcome-bg-scrim {
+      background:
+        radial-gradient(ellipse 56% 52% at 50% 50%, rgba(10, 13, 18, 0.36) 0%, rgba(10, 13, 18, 0.62) 64%, rgba(5, 7, 10, 0.86) 100%),
+        linear-gradient(180deg, rgba(6, 8, 12, 0.72) 0%, rgba(6, 8, 12, 0.14) 24%, rgba(6, 8, 12, 0.16) 76%, rgba(6, 8, 12, 0.82) 100%);
+    }
+
+    /* Fades in on dismiss so the left half darkens seamlessly into #0A0D12 */
+    .welcome-bg-left-blend {
+      opacity: 0;
+      background: linear-gradient(
+        90deg,
+        #0A0D12 0%,
+        rgba(10, 13, 18, 0.9) 30%,
+        rgba(10, 13, 18, 0.42) 64%,
+        rgba(10, 13, 18, 0.22) 100%
+      );
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome-overlay.is-dismissed .welcome-bg-left-blend {
+      opacity: 1;
+    }
+
+    .welcome-glow {
+      opacity: 0.42;
+      background:
+        radial-gradient(ellipse 42% 30% at 50% 46%, rgba(214, 224, 233, 0.14) 0%, rgba(58, 67, 78, 0.1) 45%, transparent 74%);
       animation: causticDrift 12s ease-in-out infinite;
+    }
+
+    /* Foreground welcome controls lift and fade slightly ahead of the backdrop */
+    .welcome-ui {
+      transition: opacity 0.42s ease,
+                  transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome-overlay.is-dismissed .welcome-ui {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.985);
+    }
+
+    #welcomeTitle {
+      filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.72));
+    }
+
+    .welcome-overlay.is-dragover .welcome-bg-layer {
+      outline: 1px dashed rgba(242, 245, 247, 0.55);
+      outline-offset: -12px;
     }
 
     @keyframes welcomeFadeUp {
@@ -811,25 +888,36 @@
     aria-modal="true"
     aria-labelledby="welcomeTitle"
   >
-    <!-- Subtle Atmospheric Sheen & Hairline Accents -->
-    <div class="welcome-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/25 to-transparent pointer-events-none" aria-hidden="true"></div>
-    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/15 to-transparent pointer-events-none" aria-hidden="true"></div>
+    <!-- Full-Bleed Atmospheric Backdrop (mirrors hero photo & transitions smoothly into it) -->
+    <div class="welcome-bg-layer" aria-hidden="true">
+      <div class="welcome-bg-fallback absolute inset-0"></div>
+      <img
+        id="welcomeBgImg"
+        src="images/glasstron.jpg"
+        alt=""
+        class="welcome-bg-img absolute inset-0 opacity-0"
+      />
+      <div class="welcome-bg-scrim absolute inset-0"></div>
+      <div class="welcome-bg-left-blend absolute inset-0"></div>
+      <div class="welcome-glow absolute inset-0"></div>
+    </div>
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/25 to-transparent pointer-events-none z-10" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F2F5F7]/15 to-transparent pointer-events-none z-10" aria-hidden="true"></div>
 
     <!-- Top Hardware Readout Bar -->
-    <div class="relative z-10 max-w-6xl w-full mx-auto flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
+    <div class="welcome-ui relative z-10 max-w-6xl w-full mx-auto flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.18em] text-zinc-300/90 drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">
       <div class="flex items-center gap-2.5">
         <span class="w-1.5 h-1.5 rounded-full bg-ice shadow-[0_0_8px_rgba(214,224,233,0.85)]"></span>
-        <span class="text-chrome/90">SKIZAAH // VER 2.0</span>
+        <span class="text-chrome/95">SKIZAAH // VER 2.0</span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="y2k-barcode w-12 opacity-60 hidden sm:inline-block" aria-hidden="true"></span>
+        <span class="y2k-barcode w-12 opacity-70 hidden sm:inline-block" aria-hidden="true"></span>
         <span>個人記録庫</span>
       </div>
     </div>
 
     <!-- Center Editorial Welcome Stack -->
-    <div class="relative z-10 max-w-xl w-full mx-auto flex flex-col items-center text-center gap-6 sm:gap-7 py-8">
+    <div class="welcome-ui relative z-10 max-w-xl w-full mx-auto flex flex-col items-center text-center gap-6 sm:gap-7 py-8">
       <!-- Spinning MiniDisc Emblem -->
       <div class="welcome-stagger welcome-stagger-1 relative flex items-center justify-center">
         <div class="absolute w-28 h-28 rounded-full bg-ice/10 blur-2xl pointer-events-none" aria-hidden="true"></div>
@@ -855,11 +943,11 @@
 
       <!-- Chrome Wordmark & Subtitle -->
       <div class="welcome-stagger welcome-stagger-2 space-y-3">
-        <p class="font-mono text-[10px] tracking-[0.26em] text-ice/80 uppercase">Welcome to the Archive</p>
+        <p class="font-mono text-[10px] tracking-[0.26em] text-ice/90 uppercase drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">Welcome to the Archive</p>
         <h2 id="welcomeTitle" class="text-5xl sm:text-7xl font-light tracking-[-0.04em] chrome-text leading-none">
           skizaah
         </h2>
-        <p class="font-mono text-xs sm:text-sm tracking-[0.14em] text-zinc-400">
+        <p class="font-mono text-xs sm:text-sm tracking-[0.14em] text-zinc-300/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]">
           &ldquo;making sense of things, slowly&rdquo;
         </p>
       </div>
@@ -883,7 +971,7 @@
         <button
           id="enterQuietBtn"
           type="button"
-          class="interactive-el font-mono text-[10px] tracking-[0.18em] text-zinc-500 hover:text-chrome transition-colors uppercase py-1 px-3"
+          class="interactive-el font-mono text-[10px] tracking-[0.18em] text-zinc-300/80 hover:text-chrome transition-colors uppercase py-1 px-3 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]"
         >
           Enter without audio
         </button>
@@ -891,9 +979,9 @@
     </div>
 
     <!-- Bottom Subtle Cue & Live Clock -->
-    <div class="relative z-10 max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[9px] sm:text-[10px] tracking-[0.18em] text-zinc-500">
+    <div class="welcome-ui relative z-10 max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[9px] sm:text-[10px] tracking-[0.18em] text-zinc-300/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.85)]">
       <span>CLICK ANYWHERE TO ENTER &amp; PLAY AUDIO</span>
-      <span id="welcomeClock" class="text-ice/85 tabular-nums">00:00:00</span>
+      <span id="welcomeClock" class="text-ice/95 tabular-nums">00:00:00</span>
     </div>
   </div>
 
@@ -3284,7 +3372,7 @@
 
       setTimeout(() => {
         welcomeOverlay.classList.add('hidden');
-      }, 780);
+      }, 1120);
     }
 
     enterWithAudioBtn?.addEventListener('click', (e) => {
@@ -3602,6 +3690,39 @@
 
     let activeUploadSlotKey = null;
 
+    // Welcome page backdrop (automatically mirrors your hero photo, or accepts its own drop-in image)
+    const welcomeBgImg = document.getElementById('welcomeBgImg');
+    let welcomeCustomSrc = '';
+
+    function syncWelcomeBackdrop(src) {
+      if (!welcomeBgImg) return;
+      const cleanSrc = safeUrl(src, true);
+      if (!cleanSrc) {
+        welcomeBgImg.classList.add('opacity-0');
+        return;
+      }
+      if (welcomeBgImg.getAttribute('src') !== cleanSrc) {
+        welcomeBgImg.setAttribute('src', cleanSrc);
+      }
+      if (welcomeBgImg.complete && welcomeBgImg.naturalWidth > 0) {
+        welcomeBgImg.classList.remove('opacity-0');
+      }
+    }
+
+    if (welcomeBgImg) {
+      welcomeBgImg.addEventListener('load', () => {
+        if (welcomeBgImg.naturalWidth > 0) {
+          welcomeBgImg.classList.remove('opacity-0');
+        }
+      });
+      welcomeBgImg.addEventListener('error', () => {
+        welcomeBgImg.classList.add('opacity-0');
+      });
+      if (welcomeBgImg.complete && welcomeBgImg.naturalWidth > 0) {
+        welcomeBgImg.classList.remove('opacity-0');
+      }
+    }
+
     function syncEditorialSlotUI(key) {
       const cfg = editorialConfig[key];
       const st = editorialState[key];
@@ -3642,6 +3763,10 @@
       const cleanSrc = safeUrl(src, true);
       editorialState[key] = { src: cleanSrc, isCloud };
 
+      if (key === 'hero' && !welcomeCustomSrc) {
+        syncWelcomeBackdrop(cleanSrc);
+      }
+
       if (!cleanSrc) {
         cfg.imgEl.classList.add('opacity-0');
         cfg.slotEl.classList.add('is-empty');
@@ -3669,6 +3794,9 @@
           cfg.slotEl.classList.remove('is-empty');
           if (!editorialState[key].src) {
             editorialState[key].src = cfg.imgEl.getAttribute('src') || cfg.defaultSrc;
+          }
+          if (key === 'hero' && !welcomeCustomSrc) {
+            syncWelcomeBackdrop(editorialState[key].src);
           }
           syncEditorialSlotUI(key);
         }
@@ -3702,6 +3830,12 @@
             snapshot.forEach((docSnap) => {
               found[docSnap.id] = docSnap.data();
             });
+            if (found.welcomeBg?.imageUrl) {
+              welcomeCustomSrc = safeUrl(found.welcomeBg.imageUrl, true);
+              syncWelcomeBackdrop(welcomeCustomSrc);
+            } else if (!welcomeCustomSrc) {
+              syncWelcomeBackdrop(found.hero?.imageUrl || editorialConfig.hero.defaultSrc);
+            }
             Object.keys(editorialConfig).forEach((key) => {
               if (found[key]?.imageUrl) {
                 applyEditorialImage(key, found[key].imageUrl, true);
@@ -3902,6 +4036,41 @@
         const file = e.dataTransfer?.files?.[0];
         if (file && file.type.startsWith('image/')) {
           saveEditorialFile('hero', file);
+        }
+      });
+    }
+
+    // Optional drag-and-drop onto Welcome Overlay to set a dedicated welcome background
+    if (welcomeOverlay) {
+      welcomeOverlay.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        welcomeOverlay.classList.add('is-dragover');
+      });
+      welcomeOverlay.addEventListener('dragleave', () => {
+        welcomeOverlay.classList.remove('is-dragover');
+      });
+      welcomeOverlay.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        welcomeOverlay.classList.remove('is-dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return;
+        try {
+          showToast('OPTIMIZING WELCOME BACKDROP...');
+          const dataUrl = await compressImageFile(file, 1400, 0.82);
+          welcomeCustomSrc = dataUrl;
+          syncWelcomeBackdrop(dataUrl);
+          if (isCloudReady && db) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'editorial', 'welcomeBg'), {
+              imageUrl: dataUrl,
+              updatedAt: Date.now(),
+            });
+            showToast('WELCOME BACKDROP SAVED LIVE');
+          } else {
+            showToast('WELCOME BACKDROP APPLIED (LOCAL PREVIEW)');
+          }
+        } catch (err) {
+          console.error('Welcome backdrop upload error:', err);
+          showToast('COULD NOT SAVE WELCOME BACKDROP');
         }
       });
     }
