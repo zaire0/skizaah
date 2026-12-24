@@ -682,7 +682,7 @@
       transition: opacity 0.8s ease;
     }
 
-    /* Collapsible unframed dropzone strip for managing all 7 editorial scans */
+    /* Collapsible unframed dropzone strip for managing all 8 editorial scans */
     .scan-mgr-drawer {
       overflow: hidden;
       max-height: 0;
@@ -1237,7 +1237,7 @@
       </div>
     </div>
 
-    <!-- Hidden Shared File Picker for All 7 Borderless Editorial Scans -->
+    <!-- Hidden Shared File Picker for All 8 Borderless Editorial Scans -->
     <input id="editorialFileInput" type="file" accept="image/*" class="hidden" />
 
     <!-- ======================================================================
@@ -1405,13 +1405,13 @@
             type="button"
             class="interactive-el lcd-pill px-3.5 py-1.5 rounded-full font-mono text-[9px] tracking-[0.18em] text-chrome hover:border-ice/60 transition-colors"
           >
-            MANAGE ALL SCANS (07) ↓
+            MANAGE ALL SCANS (08) ↓
           </button>
         </div>
 
-        <!-- Unframed Borderless 7-Slot Thumbnail Drop Strip (works on laptop & mobile) -->
+        <!-- Unframed Borderless 8-Slot Thumbnail Drop Strip (works on laptop & mobile) -->
         <div id="scanMgrDrawer" class="scan-mgr-drawer">
-          <div class="pt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="pt-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <!-- Hero -->
             <div data-mgr-slot="hero" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
               <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback">
@@ -1485,8 +1485,21 @@
                 <span data-mgr-status="sideSocials" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
               </div>
               <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
-                <span>CH-EDGE</span>
+                <span>CH-L</span>
                 <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
+              </div>
+            </div>
+
+            <!-- Socials Right Gutter -->
+            <div data-mgr-slot="sideSocialsRight" class="scan-mgr-tile interactive-el group cursor-pointer space-y-1.5">
+              <div class="relative aspect-[3/4] w-full overflow-hidden caustic-fallback">
+                <img data-mgr-img="sideSocialsRight" alt="Socials right edge preview" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                <span data-mgr-status="sideSocialsRight" class="absolute bottom-2 left-2 font-mono text-[8px] tracking-[0.16em] text-zinc-300">DROP</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 font-mono text-[8px] tracking-[0.14em] text-zinc-400">
+                <span>CH-R</span>
+                <button type="button" data-clear-slot="sideSocialsRight" class="editorial-clear-trigger hidden text-rose-300 hover:text-rose-200">✕</button>
               </div>
             </div>
 
@@ -1504,7 +1517,7 @@
             </div>
           </div>
           <p class="mt-3 font-mono text-[8px] tracking-[0.16em] text-zinc-600">
-            LOCAL FILENAMES // images/glasstron.jpg · dr11.jpg · side-left.jpg · side-right.jpg · side-socials.jpg · footer-banner.jpg
+            LOCAL FILENAMES // images/glasstron.jpg · dr11.jpg · side-left.jpg · side-right.jpg · side-socials.jpg · side-socials-right.jpg · footer-banner.jpg
           </p>
         </div>
       </div>
@@ -1631,6 +1644,25 @@
       <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-20" style="left: calc(50% - 50vw + 14px);">
         <button type="button" data-upload-slot="sideSocials" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET SIDE</button>
         <button type="button" data-clear-slot="sideSocials" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
+      </div>
+
+      <!-- Borderless Right Margin Bleed beside Social Channels -->
+      <div id="sideSocialsRightSlot" class="scan-slot is-empty side-bleed-right top-[52%] -translate-y-1/2 h-[420px] sm:h-[520px] z-[-1]" aria-hidden="true">
+        <div class="caustic-fallback absolute inset-0"></div>
+        <img
+          id="sideSocialsRightImg"
+          src="images/side-socials-right.jpg"
+          alt=""
+          data-parallax="-24"
+          class="side-scan-img side-tone-cool side-bleed-parallax absolute inset-0 opacity-0 scale-[1.08]"
+        />
+        <span class="hidden xl:block absolute right-3 bottom-12 writing-vertical font-mono text-[8px] tracking-[0.26em] text-chrome/45 pointer-events-none">
+          信号網 // CH-R
+        </span>
+      </div>
+      <div class="side-edge-control is-empty-hint hidden xl:flex items-center gap-1.5 bottom-20" style="right: calc(50% - 50vw + 14px);">
+        <button type="button" data-upload-slot="sideSocialsRight" class="editorial-upload-trigger interactive-el px-2.5 py-1 rounded-full bg-black/60 hover:bg-white/15 text-zinc-300 hover:text-white font-mono text-[8px] tracking-[0.18em] uppercase backdrop-blur-md transition-colors">SET R</button>
+        <button type="button" data-clear-slot="sideSocialsRight" class="editorial-clear-trigger hidden interactive-el px-2 py-1 rounded-full bg-black/60 hover:bg-rose-500/25 text-zinc-400 hover:text-rose-200 font-mono text-[8px] backdrop-blur-md transition-colors">✕</button>
       </div>
 
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
@@ -3524,6 +3556,16 @@
         meta: 'MARGIN SCAN // CH-07',
         description: 'Quiet editorial edge bleed flanking your Online Presence directory.',
       },
+      sideSocialsRight: {
+        slotEl: document.getElementById('sideSocialsRightSlot'),
+        imgEl: document.getElementById('sideSocialsRightImg'),
+        defaultSrc: 'images/side-socials-right.jpg',
+        btnEmpty: 'SET R',
+        btnFilled: 'SWAP R',
+        title: 'Channels Right Edge Bleed',
+        meta: 'MARGIN SCAN // CH-R',
+        description: 'Quiet editorial edge bleed balancing the right side of your Online Presence directory.',
+      },
       footerBleed: {
         slotEl: document.getElementById('footerBleedSlot'),
         imgEl: document.getElementById('footerBleedImg'),
@@ -3545,10 +3587,10 @@
     function syncEditorialSlotUI(key) {
       const cfg = editorialConfig[key];
       const st = editorialState[key];
-      if (!cfg || !cfg.slotEl || !cfg.imgEl) return;
+      if (!cfg || !st || !cfg.slotEl) return;
 
       document.querySelectorAll(`[data-upload-slot="${key}"]`).forEach((btn) => {
-        btn.textContent = st.src ? cfg.btnFilled : cfg.btnEmpty;
+        btn.textContent = st.isCloud ? cfg.btnFilled : cfg.btnEmpty;
       });
       document.querySelectorAll(`[data-clear-slot="${key}"]`).forEach((btn) => {
         btn.classList.toggle('hidden', !st.isCloud);
@@ -3720,12 +3762,12 @@
       }
     });
 
-    // Collapsible All-Scans Manager drawer + click/drag wiring on all 7 tiles
+    // Collapsible All-Scans Manager drawer + click/drag wiring on all 8 tiles
     const scanMgrToggleBtn = document.getElementById('scanMgrToggleBtn');
     const scanMgrDrawer = document.getElementById('scanMgrDrawer');
     scanMgrToggleBtn?.addEventListener('click', () => {
       const open = scanMgrDrawer?.classList.toggle('is-open');
-      scanMgrToggleBtn.textContent = open ? 'HIDE SCANS (07) ↑' : 'MANAGE ALL SCANS (07) ↓';
+      scanMgrToggleBtn.textContent = open ? 'HIDE SCANS (08) ↑' : 'MANAGE ALL SCANS (08) ↓';
     });
 
     document.querySelectorAll('[data-mgr-slot]').forEach((tile) => {
